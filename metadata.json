@@ -1,0 +1,6 @@
+{
+  "name": "NOVA VPN",
+  "description": "Android VpnService app that tunnels IPv4/IPv6 traffic through SOCKS5/HTTP CONNECT relays with kill switch, split tunneling, live server verification, traffic stats, optional Monetag placements, and a signed in-app APK updater.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

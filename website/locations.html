@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>52 Global Locations — NOVA VPN</title>
+  <meta name="description" content="Browse all 52 ISO-mapped countries supported by NOVA VPN across Americas, Europe, Asia-Pacific, Middle East, and Africa." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="locations">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="pill">52 ISO Countries</span>
+        <h1 class="hero-title" style="font-size:clamp(2.1rem,4.5vw,3.4rem);">
+          Global <span class="gradient-text">Location Directory</span>
+        </h1>
+        <p class="section-subtitle">
+          Every country below maps directly to real ISO 3166-1 alpha-2 codes queried live inside NOVA VPN. No hardcoded dummy IP lists.
+        </p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="glass-card" style="padding:20px 22px;margin-bottom:26px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span style="font-size:2rem;" aria-hidden="true">🌐</span>
+          <div>
+            <div style="font-weight:800;font-size:1.05rem;">Auto Location (Recommended)</div>
+            <div style="color:var(--text-secondary);font-size:0.9rem;">Automatically races 7 live sources and selects the fastest verified exit IP for your network.</div>
+          </div>
+        </div>
+        <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Download APK</a>
+      </div>
+
+      <div class="filter-bar">
+        <div class="chip-row">
+          <button type="button" class="filter-chip active" data-region-filter="all">All (52)</button>
+          <button type="button" class="filter-chip" data-region-filter="popular">Popular (8)</button>
+          <button type="button" class="filter-chip" data-region-filter="europe">Europe</button>
+          <button type="button" class="filter-chip" data-region-filter="asia">Asia-Pacific</button>
+          <button type="button" class="filter-chip" data-region-filter="mea">Middle East &amp; Africa</button>
+          <button type="button" class="filter-chip" data-region-filter="americas">Americas</button>
+        </div>
+        <input type="search" id="country-search" class="search-input" placeholder="Search country, region, or code…" aria-label="Search locations" />
+      </div>
+
+      <div id="country-count-label" class="mono" style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:14px;">52 locations shown</div>
+
+      <div class="countries-grid" id="countries-grid"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

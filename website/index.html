@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NOVA VPN — Fast, Lightweight Android VPN (18 MB · 52 Countries)</title>
+  <meta name="description" content="NOVA VPN is a lightweight 18 MB Android VPN built on VpnService with 52 countries, real IP verification, parallel DNS racing, QUIC fallback, split tunneling, and Telegram/SOCKS5 custom proxy import." />
+  <meta name="theme-color" content="#080B12" />
+  <meta property="og:title" content="NOVA VPN — Browse Freely. Stay Secure." />
+  <meta property="og:description" content="Download the lightweight 18 MB Android APK with 52 countries, instant QUIC/IPv6 fallback, and real exit IP verification." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="home">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="pill">
+            <span class="pill-dot"></span>
+            Version 2.6.1 · 18 MB Android APK
+          </span>
+          <h1 class="hero-title">
+            Browse Freely.<br />
+            <span class="gradient-text">Stay Secure.</span>
+          </h1>
+          <p class="hero-desc">
+            A lightweight, glassmorphic Android VPN built on native <span class="mono">VpnService</span>. Switch across 52 countries, race live relays with automatic failover, and import custom SOCKS5, HTTP CONNECT, or Telegram proxies — with zero dummy data.
+          </p>
+          <div class="hero-cta">
+            <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg direct-download">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download APK (GitHub)
+            </a>
+            <a href="#screens" class="btn btn-secondary btn-lg">
+              Explore App Screens
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Android 7.0+ (API 24+)
+            </span>
+            <span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Real Exit IP Checks
+            </span>
+            <span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Dark &amp; Light Modes
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive Animated Phone Mockup -->
+        <div class="phone-stage">
+          <div class="phone-glow" id="hero-phone-glow" aria-hidden="true"></div>
+          <div class="phone-shell phone-float" id="hero-phone">
+            <div class="phone-screen">
+              <div class="phone-island" aria-hidden="true"></div>
+              <div class="phone-statusbar">
+                <span>9:41</span>
+                <span>5G · ▮▮▮</span>
+              </div>
+              <div class="phone-body">
+                <div class="phone-topbar">
+                  <span class="phone-circle-btn" title="About">?</span>
+                  <span class="phone-brand">
+                    <svg width="20" height="20" viewBox="0 0 100 100" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="heroLogoG" x1="0%" y1="100%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#E04B00"/>
+                          <stop offset="50%" stop-color="#FF6A1A"/>
+                          <stop offset="100%" stop-color="#FFA53A"/>
+                        </linearGradient>
+                      </defs>
+                      <path d="M8 84 L29 16 Q34 6 44 14 L61 55 L77 14 Q82 5 94 15 L70 82 Q65 92 55 84 L39 44 L23 84 Q18 94 8 84 Z" fill="url(#heroLogoG)"/>
+                    </svg>
+                    NOVA VPN
+                  </span>
+                  <span class="phone-circle-btn" style="border-color:rgba(255,106,26,0.5);" title="Refresh">↻</span>
+                </div>
+
+                <div class="orb-wrap" id="hero-orb" role="button" tabindex="0" aria-label="Simulate connecting NOVA VPN">
+                  <div class="orb-aura"></div>
+                  <div class="orb-ring"></div>
+                  <div class="orb-core" id="hero-orb-glyph"></div>
+                </div>
+                <div class="phone-status-title" id="hero-status-title">Tap to Connect</div>
+                <div class="phone-status-sub" id="hero-status-sub">Interactive app preview</div>
+                <div id="hero-state-cards"></div>
+              </div>
+              <div class="phone-dock" aria-hidden="true">
+                <div class="phone-dock-btn active"><span>⌂</span>Home</div>
+                <div class="phone-dock-btn"><span>◎</span>Locations</div>
+                <div class="phone-dock-btn"><span>▮▮</span>Stats</div>
+                <div class="phone-dock-btn"><span>⚙</span>Settings</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified Specs Strip -->
+    <section class="container reveal">
+      <div class="stats-strip">
+        <div class="glass-card stat-tile">
+          <div class="stat-value">18 MB</div>
+          <div class="stat-label">Compact APK Footprint</div>
+        </div>
+        <div class="glass-card stat-tile">
+          <div class="stat-value">52</div>
+          <div class="stat-label">Global Country Profiles</div>
+        </div>
+        <div class="glass-card stat-tile">
+          <div class="stat-value">18×</div>
+          <div class="stat-label">Parallel Relay Racer</div>
+        </div>
+        <div class="glass-card stat-tile">
+          <div class="stat-value">0</div>
+          <div class="stat-label">Fake or Dummy IPs</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive App Screens Gallery -->
+    <section class="section" id="screens">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="pill pill-emerald">Animated Walkthrough</span>
+          <h2 class="section-title">Every screen, crafted for speed</h2>
+          <p class="section-subtitle">
+            Click any screen below—or tap the phone dock—to preview how NOVA VPN flows across Dark glass surfaces, real telemetry, and transparent logs.
+          </p>
+        </div>
+
+        <div class="showcase-grid reveal">
+          <div class="screen-tabs">
+            <button type="button" class="screen-tab-btn active" data-screen-tab="home">
+              <div class="screen-tab-title">⚡ Home Screen</div>
+              <div class="screen-tab-desc">One-tap orbital button, top-right Update refresh, public IP strip, and Quick Switch country chips.</div>
+            </button>
+            <button type="button" class="screen-tab-btn" data-screen-tab="connected">
+              <div class="screen-tab-title">✅ Connected Tunnel</div>
+              <div class="screen-tab-desc">Emerald status pulse, verified exit IP, protocol badge, DNS Safe pill, and auto-failover guard.</div>
+            </button>
+            <button type="button" class="screen-tab-btn" data-screen-tab="locations">
+              <div class="screen-tab-title">🌐 52 Locations</div>
+              <div class="screen-tab-desc">Searchable country catalog with Countries, Scan Fast verified tab, and Custom proxy import.</div>
+            </button>
+            <button type="button" class="screen-tab-btn" data-screen-tab="stats">
+              <div class="screen-tab-title">📊 Stats &amp; History</div>
+              <div class="screen-tab-desc">Real-time throughput waveform, TCP flow count, DNS count, and local Room session history.</div>
+            </button>
+            <button type="button" class="screen-tab-btn" data-screen-tab="settings">
+              <div class="screen-tab-title">⚙️ Settings &amp; Split Tunnel</div>
+              <div class="screen-tab-desc">Auto Connect, Kill Switch, Appearance toggle, app-icon Split Tunneling, and Remove Ads option.</div>
+            </button>
+            <button type="button" class="screen-tab-btn" data-screen-tab="diagnostics">
+              <div class="screen-tab-title">🩺 Diagnostics Logs</div>
+              <div class="screen-tab-desc">Timestamped HH:mm:ss connection trace with one-tap Copy and Clear actions for debugging.</div>
+            </button>
+          </div>
+
+          <div class="phone-stage">
+            <div class="phone-shell">
+              <div class="phone-screen" id="showcase-phone-screen">
+                <div class="phone-island" aria-hidden="true"></div>
+                <div class="phone-statusbar">
+                  <span>9:41</span>
+                  <span>5G · ▮▮▮</span>
+                </div>
+                <div class="phone-body" id="showcase-phone-body"></div>
+                <div class="phone-dock">
+                  <button type="button" class="phone-dock-btn active" data-showcase-dock="home"><span>⌂</span>Home</button>
+                  <button type="button" class="phone-dock-btn" data-showcase-dock="locations"><span>◎</span>Locations</button>
+                  <button type="button" class="phone-dock-btn" data-showcase-dock="stats"><span>▮▮</span>Stats</button>
+                  <button type="button" class="phone-dock-btn" data-showcase-dock="settings"><span>⚙</span>Settings</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Features -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="pill">Built for Real Networks</span>
+          <h2 class="section-title">Engineered to stay fast after connecting</h2>
+          <p class="section-subtitle">
+            Version 2.6.0 fixes the bottlenecks that usually make userspace Android VPNs stall on modern sites and apps.
+          </p>
+        </div>
+
+        <div class="features-grid reveal">
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3>Instant QUIC &amp; IPv6 Fallback</h3>
+            <p>Replies immediately with ICMP Port Unreachable for UDP/443 and empty NOERROR for AAAA DNS so Chrome and YouTube switch to TCP/IPv4 without stalling.</p>
+          </article>
+
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon emerald">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+            </div>
+            <h3>Parallel Protected DNS Race</h3>
+            <p>Races 1.1.1.1 and 8.8.8.8 simultaneously over protected UDP with a fast zero-copy cache and automatic fallback to 9.9.9.9 or TCP/53.</p>
+          </article>
+
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon amber">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-9-9"/><polyline points="21 3 21 9 15 9"/></svg>
+            </div>
+            <h3>18-Worker Racer &amp; Failover</h3>
+            <p>Interleaves 7 live relay directories and continuously races nodes in a sliding window. If an active relay stalls, NOVA VPN automatically switches once.</p>
+          </article>
+
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </div>
+            <h3>Real-App Split Tunneling</h3>
+            <p>Search installed apps by their actual names and launcher icons to bypass the VPN for banking, local devices, or specific tools.</p>
+          </article>
+
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon emerald">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Kill Switch &amp; Always-On</h3>
+            <p>Optional Kill Switch prevents unencrypted leaks when no relay is reachable, paired with Android system Always-On VPN support.</p>
+          </article>
+
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon amber">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Custom &amp; Telegram Proxies</h3>
+            <p>Import private SOCKS5, HTTP CONNECT, or <span class="mono">tg://socks</span> links in seconds for reliable speeds on restrictive cellular carriers.</p>
+          </article>
+        </div>
+
+        <div style="text-align:center;margin-top:32px;">
+          <a href="features.html" class="btn btn-secondary">Explore Full Technical Architecture →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Locations Preview -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="pill">Global Coverage</span>
+          <h2 class="section-title">52 countries, one tap away</h2>
+          <p class="section-subtitle">
+            Filter the real ISO country catalog included in NOVA VPN. Zero dummy hostnames — relays are discovered and verified live.
+          </p>
+        </div>
+
+        <div class="filter-bar reveal">
+          <div class="chip-row">
+            <button type="button" class="filter-chip active" data-region-filter="all">All</button>
+            <button type="button" class="filter-chip" data-region-filter="popular">Popular</button>
+            <button type="button" class="filter-chip" data-region-filter="europe">Europe</button>
+            <button type="button" class="filter-chip" data-region-filter="asia">Asia-Pacific</button>
+            <button type="button" class="filter-chip" data-region-filter="mea">Middle East &amp; Africa</button>
+            <button type="button" class="filter-chip" data-region-filter="americas">Americas</button>
+          </div>
+          <input type="search" id="country-search" class="search-input" placeholder="Search country or code…" aria-label="Search countries" />
+        </div>
+
+        <div class="countries-grid reveal" id="countries-grid" data-preview="true"></div>
+
+        <div style="text-align:center;margin-top:28px;">
+          <a href="locations.html" class="btn btn-secondary">View All 52 Countries →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="pill pill-amber">Quick Start</span>
+          <h2 class="section-title">Up and running in 60 seconds</h2>
+        </div>
+
+        <div class="steps-grid reveal">
+          <div class="glass-card step-card">
+            <div class="step-num">01</div>
+            <h3>Download the 18 MB APK</h3>
+            <p>Grab the latest release straight from GitHub Releases and install it on any Android 7.0+ device.</p>
+          </div>
+          <div class="glass-card step-card">
+            <div class="step-num">02</div>
+            <h3>Pick Auto, Country, or Custom</h3>
+            <p>Let Auto Location race 7 live sources, choose any of the 52 countries, run Scan Fast, or add your own SOCKS5/Telegram proxy.</p>
+          </div>
+          <div class="glass-card step-card">
+            <div class="step-num">03</div>
+            <h3>Tap Connect &amp; Verify</h3>
+            <p>Grant VPN permission once. NOVA VPN verifies the exit IP live and routes traffic through a high-throughput TUN engine.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Download CTA -->
+    <section class="section">
+      <div class="container reveal">
+        <div class="cta-banner">
+          <span class="pill pill-emerald">Latest Release · v2.6.1</span>
+          <h2>Ready to install NOVA VPN?</h2>
+          <p>
+            Lightweight 18 MB Android APK, fast startup, Dark &amp; Light glassmorphic themes, and built-in Diagnostics transparency.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;">
+            <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg direct-download">
+              Download Latest APK
+            </a>
+            <a href="changelog.html" class="btn btn-secondary btn-lg">
+              Read v2.6.1 Notes
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

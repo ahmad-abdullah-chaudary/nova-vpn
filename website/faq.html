@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FAQ — NOVA VPN</title>
+  <meta name="description" content="Frequently asked questions about installing NOVA VPN, real IP verification, custom Telegram/SOCKS5 proxies, split tunneling, kill switch, and ads." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="faq">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="pill">Help Center</span>
+        <h1 class="hero-title" style="font-size:clamp(2.1rem,4.5vw,3.4rem);">
+          Frequently Asked <span class="gradient-text">Questions</span>
+        </h1>
+        <p class="section-subtitle">
+          Clear answers about how NOVA VPN works on real Android phones.
+        </p>
+        <div style="margin-top:22px;">
+          <input type="search" id="faq-search" class="search-input" style="min-width:min(420px,100%);" placeholder="Search FAQ questions…" aria-label="Search FAQ" />
+        </div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="faq-list reveal">
+        <div class="faq-item open">
+          <button type="button" class="faq-question">
+            <span>Where can I download the official NOVA VPN APK?</span>
+            <span class="faq-chevron">▾</span>
+          </button>
+          <div class="faq-answer" style="max-height:200px;">
+            <div class="faq-answer-inner">
+              Every official release is published on GitHub Releases at <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest" target="_blank" rel="noopener noreferrer" style="color:var(--orange-bright);text-decoration:underline;">github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest</a>. The current v2.6.0 APK is 18 MB and works on Android 7.0+ (API 24+).
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>Does NOVA VPN actually change my public IP address?</span>
+            <span class="faq-chevron">▾</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Yes. NOVA VPN creates a native Android <span class="mono">VpnService</span> TUN interface, routes device TCP and DNS traffic through a verified SOCKS5 or HTTP CONNECT relay, and checks the real exit IP before showing Connected. Zero dummy data is used.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>Why do some free public relays fail on cellular data?</span>
+            <span class="faq-chevron">▾</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Mobile carriers frequently throttle or firewall public proxy ports. Try switching to <strong>Auto Location</strong>, running <strong>Locations → Fast → Scan Fast</strong>, switching between Wi-Fi and mobile data, or adding a private SOCKS5, HTTP CONNECT, or <span class="mono">tg://socks</span> proxy under <strong>Locations → Custom</strong>.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>How does v2.6.0 keep browsing and video fast after connecting?</span>
+            <span class="faq-chevron">▾</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              v2.6.0 immediately replies with ICMP Port Unreachable for non-DNS UDP (so Chrome and YouTube switch off QUIC to TCP/443 right away), answers IPv6 AAAA DNS queries instantly on the IPv4 tunnel, races 1.1.1.1 and 8.8.8.8 in parallel over protected UDP, enlarges socket buffers to 512 KB, and automatically switches relays once if an upstream node stalls.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>What proxy formats can I import under Custom?</span>
+            <span class="faq-chevron">▾</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              You can paste full <span class="mono">socks5://user:pass@host:port</span> URIs, <span class="mono">http://host:port</span> URIs, Telegram <span class="mono">tg://socks</span> / <span class="mono">t.me/socks</span> links, or enter a host, port, optional label, and credentials directly.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>How does Split Tunneling work?</span>
+            <span class="faq-chevron">▾</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Open <strong>Settings → Split Tunneling</strong> to search your installed apps by their real names and launcher icons. Checked apps bypass the VPN tunnel directly using Android's <span class="mono">addDisallowedApplication</span> API.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>Can I remove ads?</span>
+            <span class="faq-chevron">▾</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Yes. NOVA VPN offers an opt-in rewarded 2-hour Ad-Free Boost (Monetag) from the Home screen that suppresses inline Location cards and interstitial ads for the session. There is no Google Play purchase.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>Where are my session history and diagnostic logs stored?</span>
+            <span class="faq-chevron">▾</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Session history is stored locally on your device using Android Room, and preferences live locally in DataStore. You can clear session history from Stats and copy or clear timestamped logs inside <strong>Settings → Diagnostics</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

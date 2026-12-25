@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About — NOVA VPN</title>
+  <meta name="description" content="Learn about NOVA VPN's design principles, native Kotlin/Jetpack Compose stack, and commitment to real metrics with zero dummy data." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="about">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="pill">About NOVA VPN</span>
+        <h1 class="hero-title" style="font-size:clamp(2.1rem,4.5vw,3.4rem);">
+          Honest, <span class="gradient-text">lightweight Android networking</span>
+        </h1>
+        <p class="section-subtitle">
+          NOVA VPN was built to deliver a clean, fast, glassmorphic VPN experience without bloated SDKs, fake server speeds, or opaque connection failures.
+        </p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="features-grid reveal" style="margin-bottom:32px;">
+        <div class="glass-card feature-card">
+          <div class="feature-icon emerald">✓</div>
+          <h3>Zero Dummy Data</h3>
+          <p>Every latency badge, exit IP, byte counter, and diagnostic timestamp reflects real network behavior measured on your phone.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>18 MB Discipline</h3>
+          <p>Lean dependencies and custom Canvas/vector artwork keep the APK compact, quick to download, and fast to launch on everyday devices.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <div class="feature-icon amber">🔍</div>
+          <h3>Full Transparency</h3>
+          <p>If a network blocks free relays, Diagnostics tells you the exact failure step with timestamped logs you can copy or clear anytime.</p>
+        </div>
+      </div>
+
+      <div class="glass-card prose-card reveal">
+        <h2>Technology Stack</h2>
+        <ul>
+          <li><strong>Language &amp; UI:</strong> Kotlin, Jetpack Compose, Material 3, Bricolage Grotesque &amp; JetBrains Mono</li>
+          <li><strong>VPN Engine:</strong> Native Android <span class="mono">VpnService</span> with custom IPv4/TCP/UDP/ICMP packet forwarding</li>
+          <li><strong>Storage:</strong> Android Room (servers &amp; session history) and Preferences DataStore (user settings)</li>
+          <li><strong>Networking:</strong> OkHttp &amp; raw protected sockets with parallel UDP DNS racing</li>
+          <li><strong>Monetization:</strong> Monetag-only placements (pre-connect interstitial, opt-in rewarded 2-hour Ad-Free Boost, sponsored Location cards, post-disconnect interstitial); no Google Play Billing.</li>
+        </ul>
+
+        <h2>Official Links</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;">
+          <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Download Latest APK</a>
+          <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">GitHub Repository</a>
+          <a href="support.html" class="btn btn-ghost btn-sm">Support &amp; Troubleshooting →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

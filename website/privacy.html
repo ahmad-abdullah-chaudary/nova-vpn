@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — NOVA VPN</title>
+  <meta name="description" content="How NOVA VPN handles local settings, session stats, VpnService routing, Google Mobile Ads, and Google Play Billing." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="privacy">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="pill">Legal</span>
+        <h1 class="hero-title" style="font-size:clamp(2.1rem,4.5vw,3.3rem);">Privacy Policy</h1>
+        <p class="section-subtitle">Last updated: December 24, 2026</p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="glass-card prose-card reveal">
+        <h2>1. Data Stored Locally on Your Device</h2>
+        <p>NOVA VPN stores your preferences (appearance, protocol choice, kill switch toggle, split-tunneling selections, and selected country) locally using Android Preferences DataStore. Your session history (timestamps, bytes transferred, exit IP shown during the session, and saved custom proxies) is stored locally on your device using Android Room. You can clear session history and diagnostics logs at any time inside the app.</p>
+
+        <h2>2. VPN Routing &amp; Third-Party Relays</h2>
+        <p>NOVA VPN uses Android's native <span class="mono">VpnService</span> API to route your device traffic through either a public relay fetched from open proxy directories or a custom SOCKS5 / HTTP CONNECT / <span class="mono">tg://socks</span> proxy that you supply. When using public third-party relays, your encrypted HTTPS/TLS payloads are protected end-to-end by the websites and apps you visit, while connection metadata passes through that third-party relay server.</p>
+
+        <h2>3. Public IP Verification &amp; DNS</h2>
+        <p>To verify that your tunnel actually changed your IP address, the app performs lightweight exit IP lookups against standard endpoints (such as Amazon checkip, Cloudflare, and ip-api). DNS queries may be resolved over protected UDP via public DNS resolvers (<span class="mono">1.1.1.1</span>, <span class="mono">8.8.8.8</span>, <span class="mono">9.9.9.9</span>) or TCP/53 over the active relay.</p>
+
+        <h2>4. Advertising &amp; In-App Purchases</h2>
+        <p>Unless you purchase the one-time <strong>Remove Ads</strong> option (<span class="mono">nova_vpn_remove_ads</span>) via Google Play Billing, the app displays ads powered by Google Mobile Ads (AdMob). Google Mobile Ads may collect device identifiers and diagnostic signals as described in Google's Privacy Policy. NOVA VPN does not sell your personal information.</p>
+
+        <h2>5. Permissions Used</h2>
+        <ul>
+          <li><strong>INTERNET / ACCESS_NETWORK_STATE:</strong> Required for tunnel connections, relay sync, and exit IP verification.</li>
+          <li><strong>FOREGROUND_SERVICE / POST_NOTIFICATIONS:</strong> Required to keep the VPN tunnel active and display live connection status.</li>
+          <li><strong>Installed app list query:</strong> Used strictly on-device to display app names and icons inside Split Tunneling.</li>
+        </ul>
+
+        <h2>6. Contact &amp; Updates</h2>
+        <p>If you have privacy questions or requests, please open an issue on the project repository: <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/issues" target="_blank" rel="noopener noreferrer" style="color:var(--orange-bright);text-decoration:underline;">GitHub Issues</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

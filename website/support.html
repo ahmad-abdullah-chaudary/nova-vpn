@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Support &amp; Troubleshooting — NOVA VPN</title>
+  <meta name="description" content="Get help with NOVA VPN installation, relay diagnostics, mobile carrier blocks, custom proxy setup, and bug reports on GitHub." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="support">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="pill">Support</span>
+        <h1 class="hero-title" style="font-size:clamp(2.1rem,4.5vw,3.4rem);">
+          Support &amp; <span class="gradient-text">Troubleshooting</span>
+        </h1>
+        <p class="section-subtitle">
+          Quick fixes for common Android device and network issues, plus direct GitHub issue reporting.
+        </p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="two-col reveal" style="max-width:980px;margin:0 auto 28px;">
+        <div class="glass-card feature-card">
+          <h3>No live relay responded</h3>
+          <p>Free public proxy ports are sometimes filtered by mobile carriers. Tap the top-right <strong>Update</strong> button on Home, run <strong>Locations → Fast → Scan Fast</strong>, try <strong>Auto Location</strong>, or import a private SOCKS5 / <span class="mono">tg://socks</span> node under Custom.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <h3>Share Diagnostics logs</h3>
+          <p>Open <strong>Settings → Diagnostics</strong>, tap <strong>Copy</strong> next to Last Connect Log, and paste the timestamped trace when reporting a bug so it can be reproduced quickly.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <h3>Notifications not showing</h3>
+          <p>On Android 13+, check <em>App info → Notifications</em> and ensure NOVA VPN has permission enabled so live speed and one-tap Disconnect remain visible.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <h3>Install blocked on Android</h3>
+          <p>When sideloading the APK from GitHub Releases, enable <em>Install unknown apps</em> for your browser or file manager, then retry opening the <span class="mono">.apk</span>.</p>
+        </div>
+      </div>
+
+      <div class="cta-banner reveal" style="max-width:980px;margin:0 auto;">
+        <span class="pill pill-emerald">GitHub Support</span>
+        <h2>Still need help?</h2>
+        <p>Open a bug report or feature request on GitHub and attach your copied Diagnostics log and Android version.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+          <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/issues" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">Open GitHub Issue</a>
+          <a href="faq.html" class="btn btn-secondary btn-lg">Browse FAQ</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

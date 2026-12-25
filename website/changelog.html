@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Changelog — NOVA VPN</title>
+  <meta name="description" content="Release history and engineering notes for NOVA VPN from v2.0.0 through v2.6.0." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="changelog">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="pill">Release Notes</span>
+        <h1 class="hero-title" style="font-size:clamp(2.1rem,4.5vw,3.4rem);">
+          Version <span class="gradient-text">Changelog</span>
+        </h1>
+        <p class="section-subtitle">
+          Every improvement made to speed, real-device connectivity, Light &amp; Dark polish, and scrolling smoothness.
+        </p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="timeline reveal">
+        <article class="glass-card release-card" style="border-color:rgba(34,224,122,0.42);">
+          <div class="release-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="release-version">v2.6.1</span>
+              <span class="pill pill-emerald">Latest · Build 9</span>
+            </div>
+            <span class="release-date">18 MB APK</span>
+          </div>
+          <ul class="release-list">
+            <li><strong>Fixed "connected but no internet":</strong> Rewrote the TUN forwarder with elastic thread pools so TCP flows never queue behind a saturated executor; per-flow relay failover across up to 3 candidates with SOCKS5↔HTTP protocol auto-flip, so a single dead relay no longer drops your connection.</li>
+            <li><strong>Reliable proxy rotation with same-location failover:</strong> New RelayPool keeps an active relay plus up to 6 same-country standbys. A 25s health patrol verifies the exit IP every 25s and rotates on failure or slowness (≥25% faster standby). Standbys auto-replenish from ProxyScrape, Proxifly, IPLocate, and GeoNode without tearing down the tunnel.</li>
+            <li><strong>Proxy sources expanded &amp; fixed:</strong> Added IPLocate (socks5/https/http + per-country), corrected Proxifly to the working proxies/protocols/*.data.txt paths, and bumped the fetcher UA to NovaVPN/2.6.</li>
+            <li><strong>Optimized update popup:</strong> Replaced the glassy dialog with a solid opaque surface, inset panel, accent header icon, and solid action buttons.</li>
+          </ul>
+          <div style="margin-top:16px;">
+            <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest" target="_blank" rel="noopener noreferrer" class="direct-download btn btn-primary btn-sm">Download v2.6.1 on GitHub</a>
+          </div>
+        </article>
+
+        <article class="glass-card release-card" style="border-color:rgba(34,224,122,0.42);">
+          <div class="release-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="release-version">v2.6.0</span>
+              <span class="pill">Build 8</span>
+            </div>
+            <span class="release-date">18 MB APK</span>
+          </div>
+          <ul class="release-list">
+            <li><strong>Instant QUIC &amp; IPv6 fallback:</strong> Replies with ICMP Port Unreachable for non-DNS UDP and empty NOERROR for AAAA DNS lookups to prevent browsing stalls after connecting.</li>
+            <li><strong>Parallel protected DNS racing:</strong> Races 1.1.1.1 and 8.8.8.8 simultaneously over protected UDP with zero-copy caching and automatic 9.9.9.9 / TCP fallback.</li>
+            <li><strong>Higher throughput &amp; failover:</strong> 64 KB reader buffers, 512 KB TCP socket buffers, batched writes, out-of-order TCP reorder buffer, bounded daemon thread pools, and automatic one-shot relay failover on stalls.</li>
+            <li><strong>UI &amp; scroll smoothness:</strong> Isolated hero orb animations, cached GlassCard brushes, memoized date formatting, @Immutable + contentType list items, and removed dead-probe database write spam during relay scans.</li>
+            <li><strong>Home &amp; Locations updates:</strong> Replaced top-right crown with Update refresh button, removed 2h boost card, added Scan Fast verification on Fast tab, added inline banners between locations and connect interstitials (disabled with Remove Ads).</li>
+            <li><strong>Light Mode &amp; logs:</strong> Fixed Custom proxy Add button and Add Proxy dialog contrast in Light Mode, cleaned Stats wording, added HH:mm:ss timestamps plus Copy and Clear actions in Diagnostics.</li>
+          </ul>
+          <div style="margin-top:16px;">
+            <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Download v2.6.0 on GitHub</a>
+          </div>
+        </article>
+
+        <article class="glass-card release-card">
+          <div class="release-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="release-version">v2.5.0</span>
+              <span class="pill">Build 7</span>
+            </div>
+            <span class="release-date">Relay Discovery Overhaul</span>
+          </div>
+          <ul class="release-list">
+            <li>Replaced barrier batches with a continuous <strong>18-worker sliding-window racer</strong> for much faster live relay discovery.</li>
+            <li>Expanded live directory sources to <strong>7 interleaved feeds</strong> with automatic SOCKS5 ↔ HTTP CONNECT protocol fallback.</li>
+            <li>Adopted a faster 3-endpoint exit IP verification cascade (checkip.amazonaws.com → cloudflare → ip-api).</li>
+          </ul>
+        </article>
+
+        <article class="glass-card release-card">
+          <div class="release-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="release-version">v2.4.0</span>
+              <span class="pill">Build 6</span>
+            </div>
+            <span class="release-date">UI &amp; Split Tunneling</span>
+          </div>
+          <ul class="release-list">
+            <li>Updated Split Tunneling to load real installed app names and launcher icons asynchronously with search.</li>
+            <li>Fixed Dark Mode contrast on Diagnostics and Split Tunneling screens.</li>
+            <li>Made the Remove Ads bottom sheet fully responsive in both Light and Dark modes.</li>
+          </ul>
+        </article>
+
+        <article class="glass-card release-card">
+          <div class="release-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="release-version">v2.2.0</span>
+              <span class="pill">Build 4</span>
+            </div>
+            <span class="release-date">Permissions</span>
+          </div>
+          <ul class="release-list">
+            <li>Sequenced Android 13+ notification permission requests before <span class="mono">VpnService.prepare()</span> so real-device dialogs never drop.</li>
+          </ul>
+        </article>
+
+        <article class="glass-card release-card">
+          <div class="release-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="release-version">v2.1.0</span>
+              <span class="pill">Build 3</span>
+            </div>
+            <span class="release-date">Security</span>
+          </div>
+          <ul class="release-list">
+            <li>Added clean Network Security Config (system CAs in release builds) and removed unnecessary DataTransport CCT manifest entries to eliminate SSL handshake log errors.</li>
+          </ul>
+        </article>
+
+        <article class="glass-card release-card">
+          <div class="release-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="release-version">v2.0.0</span>
+              <span class="pill">Major</span>
+            </div>
+            <span class="release-date">Foundation</span>
+          </div>
+          <ul class="release-list">
+            <li>Launched 52-country switching, Bricolage Grotesque typography, glassmorphic Dark/Light UI, AdMob integration, Google Play Billing (<span class="mono">nova_vpn_remove_ads</span>), and top-left About shortcut.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

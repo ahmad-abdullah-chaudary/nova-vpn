@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Features — NOVA VPN</title>
+  <meta name="description" content="Explore NOVA VPN's high-throughput userspace TUN engine, QUIC/IPv6 instant fallback, parallel DNS racing, 18-worker relay discovery, split tunneling, and custom proxy import." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="features">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="pill">Architecture &amp; Capabilities</span>
+        <h1 class="hero-title" style="font-size:clamp(2.1rem,4.5vw,3.4rem);">
+          Built for <span class="gradient-text">speed, stability &amp; clarity</span>
+        </h1>
+        <p class="section-subtitle">
+          Every feature inside NOVA VPN is built natively in Kotlin and Jetpack Compose for real Android devices — without bloat, tracking SDKs, or fake metrics.
+        </p>
+      </div>
+    </section>
+
+    <section class="container" style="padding-bottom:36px;">
+      <div class="features-grid reveal">
+        <article class="glass-card feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>High-Throughput TUN Engine</h3>
+          <p>64 KB reader buffers, 512 KB TCP socket buffers, batched writes, clean 1340-byte MSS clamping, and an out-of-order TCP reorder buffer prevent stalls and retransmits.</p>
+        </article>
+        <article class="glass-card feature-card">
+          <div class="feature-icon emerald">🚀</div>
+          <h3>Instant QUIC Fallback</h3>
+          <p>Sends RFC 792 ICMP Port Unreachable (Type 3, Code 3) on non-DNS UDP packets so browsers and video apps fall back from UDP/443 to TCP/443 in under a millisecond.</p>
+        </article>
+        <article class="glass-card feature-card">
+          <div class="feature-icon amber">🌐</div>
+          <h3>IPv6 AAAA Fast Answer</h3>
+          <p>Responds instantly with an empty NOERROR packet to AAAA DNS lookups inside the IPv4-only tunnel, preventing dual-stack connection timeouts.</p>
+        </article>
+        <article class="glass-card feature-card">
+          <div class="feature-icon emerald">🧭</div>
+          <h3>Parallel Protected DNS Race</h3>
+          <p>Races 1.1.1.1 and 8.8.8.8 concurrently over protected UDP with a zero-copy cache, falling back to 9.9.9.9 and proxy TCP/53 only if UDP fails.</p>
+        </article>
+        <article class="glass-card feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3>Automatic Relay Failover</h3>
+          <p>Tracks consecutive upstream failures inside the forwarder and performs a seamless one-shot background switch to a fresh verified relay if the current node dies.</p>
+        </article>
+        <article class="glass-card feature-card">
+          <div class="feature-icon amber">🏁</div>
+          <h3>18-Worker Sliding-Window Racer</h3>
+          <p>Interleaves 7 public relay directories round-robin and tests candidates continuously with no barrier waits — picking verified working exits fast.</p>
+        </article>
+        <article class="glass-card feature-card">
+          <div class="feature-icon">🔍</div>
+          <h3>Scan Fast Tab</h3>
+          <p>Only handshake-verified relays appear under Fast. Tap Scan Fast to actively probe and rank real working servers with true phone latency.</p>
+        </article>
+        <article class="glass-card feature-card">
+          <div class="feature-icon emerald">🧩</div>
+          <h3>Split Tunneling with App Icons</h3>
+          <p>Shows real app names and launcher icons asynchronously with instant search, letting you bypass the VPN for selected apps via Android's disallowed-application API.</p>
+        </article>
+        <article class="glass-card feature-card">
+          <div class="feature-icon amber">🩺</div>
+          <h3>Diagnostics &amp; Log Tools</h3>
+          <p>Transparent status table showing Tunnel state, Android API, notification permission, ISP IP vs Exit IP, TCP flows, DNS count, and timestamped Copy/Clear logs.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="glass-card prose-card reveal">
+          <h2>Technical Specifications</h2>
+          <table class="spec-table">
+            <tbody>
+              <tr><th>Current Release</th><td>v2.6.1 (Build 9)</td></tr>
+              <tr><th>APK Size</th><td>18 MB (debug export)</td></tr>
+              <tr><th>Supported Android</th><td>Android 7.0 – 15+ (API 24 – 37)</td></tr>
+              <tr><th>Supported Protocols</th><td>SOCKS5 (RFC 1928/1929), HTTP CONNECT</td></tr>
+              <tr><th>Custom Import Formats</th><td>socks5://, http://, tg://socks, host:port</td></tr>
+              <tr><th>Tunnel MTU / MSS</th><td>1400 MTU / 1340 MSS clamping</td></tr>
+              <tr><th>DNS Resolution</th><td>Parallel UDP 1.1.1.1 &amp; 8.8.8.8 → 9.9.9.9 → TCP/53</td></tr>
+              <tr><th>UI &amp; Typography</th><td>Jetpack Compose · Material 3 · Bricolage Grotesque</td></tr>
+              <tr><th>Local Persistence</th><td>Room (sessions/nodes) · DataStore (settings)</td></tr>
+              <tr><th>Ad-Free Option</th><td>Opt-in rewarded 2-hour Ad-Free Boost (Monetag)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:16px;">
+      <div class="container reveal">
+        <div class="cta-banner">
+          <h2>Experience v2.6.0 on your device</h2>
+          <p>Download the 18 MB APK directly from GitHub Releases and verify every feature yourself.</p>
+          <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest" target="_blank" rel="noopener noreferrer" class="direct-download btn btn-primary btn-lg">
+            Download Latest APK
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
