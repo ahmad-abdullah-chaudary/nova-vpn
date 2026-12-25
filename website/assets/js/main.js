@@ -15,33 +15,6 @@
   const DOWNLOAD_URL = (window.NOVA_SITE && window.NOVA_SITE.downloadUrl) ||
     "https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest";
 
-  /* 1. Shared Theme Toggle */
-  function initTheme() {
-    const saved = localStorage.getItem("nova-theme");
-    if (saved === "light" || saved === "dark") {
-      document.documentElement.setAttribute("data-theme", saved);
-    }
-    const btns = document.querySelectorAll("[data-theme-toggle]");
-    btns.forEach((btn) => {
-      updateThemeIcon(btn);
-      btn.addEventListener("click", () => {
-        const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-        const next = cur === "light" ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("nova-theme", next);
-        btns.forEach(updateThemeIcon);
-      });
-    });
-  }
-
-  function updateThemeIcon(btn) {
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    btn.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
-    btn.innerHTML = isLight
-      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`
-      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
-  }
-
   /* 2. Inject Shared Header & Footer */
   function initChrome() {
     const page = document.body.getAttribute("data-page") || "home";
@@ -67,7 +40,6 @@
             ${navItems.map((n) => `<a href="${n.href}" class="nav-link ${page === n.id ? "active" : ""}">${n.label}</a>`).join("")}
           </nav>
           <div class="header-actions">
-            <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme"></button>
             <a href="${DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm header-cta-desktop">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               Download APK
@@ -81,8 +53,8 @@
           <a href="index.html" class="nav-link ${page === "home" ? "active" : ""}">Home</a>
           ${navItems.map((n) => `<a href="${n.href}" class="nav-link ${page === n.id ? "active" : ""}">${n.label}</a>`).join("")}
           <a href="support.html" class="nav-link ${page === "support" ? "active" : ""}">Support</a>
-          <a href="${DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin-top:8px;">
-            Download Latest APK (v2.6.0)
+          <a href="https://raw.githubusercontent.com/ahmad-abdullah-chaudary/nova-vpn/main/releases/nova-vpn-2.6.1.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin-top:8px;">
+            Download Latest APK (v2.6.1)
           </a>
         </div>`;
       const menuBtn = document.getElementById("mobile-menu-toggle");
@@ -676,7 +648,6 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     initChrome();
-    initTheme();
     initReveals();
     initHeroPhone();
     initScreenShowcase();

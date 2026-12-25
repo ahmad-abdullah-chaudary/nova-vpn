@@ -462,13 +462,13 @@ button, input {
 
 /* Hero Layout */
 .hero {
-  padding: 58px 0 64px;
+  padding: 20px 0 36px;
 }
 
 .hero-grid {
   display: grid;
   grid-template-columns: 1.12fr 0.88fr;
-  gap: 54px;
+  gap: 24px;
   align-items: center;
 }
 

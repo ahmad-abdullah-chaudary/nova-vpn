@@ -44,13 +44,16 @@
             <span class="release-date">18 MB APK</span>
           </div>
           <ul class="release-list">
-            <li><strong>Fixed "connected but no internet":</strong> Rewrote the TUN forwarder with elastic thread pools so TCP flows never queue behind a saturated executor; per-flow relay failover across up to 3 candidates with SOCKS5↔HTTP protocol auto-flip, so a single dead relay no longer drops your connection.</li>
-            <li><strong>Reliable proxy rotation with same-location failover:</strong> New RelayPool keeps an active relay plus up to 6 same-country standbys. A 25s health patrol verifies the exit IP every 25s and rotates on failure or slowness (≥25% faster standby). Standbys auto-replenish from ProxyScrape, Proxifly, IPLocate, and GeoNode without tearing down the tunnel.</li>
-            <li><strong>Proxy sources expanded &amp; fixed:</strong> Added IPLocate (socks5/https/http + per-country), corrected Proxifly to the working proxies/protocols/*.data.txt paths, and bumped the fetcher UA to NovaVPN/2.6.</li>
+            <li><strong>Maximum speed on both directions:</strong> Dedicated upload writer task per TCP flow runs independently of downstream reads, eliminating download:upload asymmetry and delivering full throughput in both directions.</li>
+            <strong>Fixed "connected but no internet":</strong> Rewrote the TUN forwarder with elastic thread pools so TCP flows never queue behind a saturated executor; per-flow relay failover across up to 3 candidates with SOCKS5↔HTTP protocol auto-flip, so a single dead relay no longer drops your connection.</li>
+            <li><strong>No more background disconnects:</strong> Network switches now rotate relays without tearing down the TUN; health patrol runs every 10s and fails fast to rotate immediately on relay failure.</li>
+            <li><strong>Reliable proxy rotation with same-location failover:</strong> New RelayPool keeps an active relay plus up to 6 same-country standbys. A 10s health patrol verifies the exit IP and rotates on failure or slowness (≥25% faster standby). Standbys auto-replenish from ProxyScrape, Proxifly, IPLocate, and GeoNode without tearing down the tunnel.</li>
+            <li><strong>Fast proxy fetching:</strong> All four hubs (ProxyScrape, Proxifly, IPLocate, GeoNode) are always fetched with 3-5s timeouts; fresh proxies (pingMs=-1) are accepted into the standby pool so relay discovery completes in seconds.</li>
+            <li><strong>Working in-app updater:</strong> Falls back to GitHub Releases API when no custom manifest URL is configured; downloads, verifies package identity, and installs via system package installer.</li>
             <li><strong>Optimized update popup:</strong> Replaced the glassy dialog with a solid opaque surface, inset panel, accent header icon, and solid action buttons.</li>
           </ul>
           <div style="margin-top:16px;">
-            <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest" target="_blank" rel="noopener noreferrer" class="direct-download btn btn-primary btn-sm">Download v2.6.1 on GitHub</a>
+            <a href="https://raw.githubusercontent.com/ahmad-abdullah-chaudary/nova-vpn/main/releases/nova-vpn-2.6.1.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Download v2.6.1 APK</a>
           </div>
         </article>
 

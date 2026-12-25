@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Privacy Policy — NOVA VPN</title>
-  <meta name="description" content="How NOVA VPN handles local settings, session stats, VpnService routing, Google Mobile Ads, and Google Play Billing." />
+  <meta name="description" content="NOVA VPN Privacy Policy: local data, VPN routing, third-party relay use, Monetag advertising, permissions, and contact information." />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,35 +23,64 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <span class="pill">Legal</span>
+        <span class="pill">Legal &middot; Privacy Policy</span>
         <h1 class="hero-title" style="font-size:clamp(2.1rem,4.5vw,3.3rem);">Privacy Policy</h1>
-        <p class="section-subtitle">Last updated: December 24, 2026</p>
+        <p class="section-subtitle">Effective date: December 25, 2026 &middot; NOVA VPN v2.6.1 &middot; Application ID: com.chaudaryglobal.novavpn</p>
       </div>
     </section>
 
     <section class="container">
-      <div class="glass-card prose-card reveal">
-        <h2>1. Data Stored Locally on Your Device</h2>
-        <p>NOVA VPN stores your preferences (appearance, protocol choice, kill switch toggle, split-tunneling selections, and selected country) locally using Android Preferences DataStore. Your session history (timestamps, bytes transferred, exit IP shown during the session, and saved custom proxies) is stored locally on your device using Android Room. You can clear session history and diagnostics logs at any time inside the app.</p>
+      <div class="glass-card prose-card reveal" style="max-width:900px;margin:0 auto;">
+        <p><strong>NOVA VPN</strong> ("we", "us", "our") respects your privacy. This Privacy Policy explains what information we handle, how your VPN traffic is routed, and what third parties are involved when you use NOVA VPN for Android.</p>
+
+        <h2>1. Information Stored Locally on Your Device</h2>
+        <p>NOVA VPN keeps settings and session history <strong>locally on your device only</strong>:</p>
+        <ul>
+          <li><strong>Preferences:</strong> appearance mode, protocol choice (SOCKS5 / HTTP CONNECT / Auto), kill switch, split tunneling selections, selected country or server, and Monetag Ad-Free Boost state — stored using Android Preferences DataStore.</li>
+          <li><strong>Session history:</strong> timestamps, bytes downloaded/uploaded, exit IP shown during the session, server used, and custom proxies you import — stored using Android Room.</li>
+          <li><strong>Diagnostics logs:</strong> timestamped connection trace entries used for troubleshooting; you can copy or clear them at any time from Settings &rarr; Diagnostics.</li>
+        </ul>
+        <p>None of this data is transmitted to NOVA VPN servers. We do not operate a backend that collects personal data from the app.</p>
 
         <h2>2. VPN Routing &amp; Third-Party Relays</h2>
-        <p>NOVA VPN uses Android's native <span class="mono">VpnService</span> API to route your device traffic through either a public relay fetched from open proxy directories or a custom SOCKS5 / HTTP CONNECT / <span class="mono">tg://socks</span> proxy that you supply. When using public third-party relays, your encrypted HTTPS/TLS payloads are protected end-to-end by the websites and apps you visit, while connection metadata passes through that third-party relay server.</p>
+        <p>NOVA VPN uses Android&rsquo;s native <span class="mono">VpnService</span> API to create a local TUN interface and route your device&rsquo;s TCP and DNS traffic through a proxy relay:</p>
+        <ul>
+          <li><strong>Public relays:</strong> fetched from open proxy directories (ProxyScrape, Proxifly, IPLocate, GeoNode, and other public lists). Your traffic passes through these third-party relay servers.</li>
+          <li><strong>Custom relays:</strong> you may supply your own SOCKS5, HTTP CONNECT, or <span class="mono">tg://socks</span> proxy; traffic is routed through that relay instead.</li>
+        </ul>
+        <p><strong>Important:</strong> when using public third-party relays, the relay operator can observe connection metadata (timestamps, destination IPs/ports, and data volume). The actual content of HTTPS/TLS connections remains protected by the website or app you are visiting. For sensitive use, we recommend supplying your own trusted private relay under Locations &rarr; Custom.</p>
 
         <h2>3. Public IP Verification &amp; DNS</h2>
-        <p>To verify that your tunnel actually changed your IP address, the app performs lightweight exit IP lookups against standard endpoints (such as Amazon checkip, Cloudflare, and ip-api). DNS queries may be resolved over protected UDP via public DNS resolvers (<span class="mono">1.1.1.1</span>, <span class="mono">8.8.8.8</span>, <span class="mono">9.9.9.9</span>) or TCP/53 over the active relay.</p>
+        <p>To confirm your tunnel changed your IP address, the app performs lightweight exit-IP lookups against standard public endpoints (such as Amazon checkip and Cloudflare trace). DNS queries are resolved over protected UDP to public resolvers (<span class="mono">1.1.1.1</span>, <span class="mono">8.8.8.8</span>, <span class="mono">9.9.9.9</span>) or over TCP/53 through the active relay. IPv6 traffic is captured inside the TUN and dropped to prevent IPv6 leaks outside the tunnel.</p>
 
-        <h2>4. Advertising &amp; In-App Purchases</h2>
-        <p>Unless you purchase the one-time <strong>Remove Ads</strong> option (<span class="mono">nova_vpn_remove_ads</span>) via Google Play Billing, the app displays ads powered by Google Mobile Ads (AdMob). Google Mobile Ads may collect device identifiers and diagnostic signals as described in Google's Privacy Policy. NOVA VPN does not sell your personal information.</p>
+        <h2>4. Advertising &amp; Monetization</h2>
+        <p>NOVA VPN is supported by <strong>Monetag-only advertising placements</strong>:</p>
+        <ul>
+          <li>Pre-connect interstitial ad (shown before establishing the tunnel)</li>
+          <li>Opt-in rewarded 2-hour Ad-Free Boost (you choose to watch a rewarded ad to suppress ads for 2 hours)</li>
+          <li>Sponsored cards in the Locations list</li>
+          <li>Post-disconnect interstitial ad (shown after a session of at least 60 seconds)</li>
+        </ul>
+        <p>Monetag may collect device identifiers, advertising IDs, and diagnostic signals as described in Monetag&rsquo;s own privacy policy. NOVA VPN does not sell your personal information. There is <strong>no Google Play Billing</strong> and <strong>no one-time Remove Ads purchase</strong>; the rewarded Boost is the ad-suppression mechanism.</p>
 
         <h2>5. Permissions Used</h2>
         <ul>
-          <li><strong>INTERNET / ACCESS_NETWORK_STATE:</strong> Required for tunnel connections, relay sync, and exit IP verification.</li>
-          <li><strong>FOREGROUND_SERVICE / POST_NOTIFICATIONS:</strong> Required to keep the VPN tunnel active and display live connection status.</li>
-          <li><strong>Installed app list query:</strong> Used strictly on-device to display app names and icons inside Split Tunneling.</li>
+          <li><strong>INTERNET / ACCESS_NETWORK_STATE:</strong> required for tunnel connections, relay discovery, and exit IP verification.</li>
+          <li><strong>FOREGROUND_SERVICE / POST_NOTIFICATIONS:</strong> required to keep the VPN tunnel active in the background and show live connection status.</li>
+          <li><strong>REQUEST_INSTALL_PACKAGES:</strong> required for the in-app direct-APK updater from our website/GitHub releases.</li>
+          <li><strong>Installed app list query:</strong> used strictly on-device to display app names and icons inside Split Tunneling.</li>
         </ul>
 
-        <h2>6. Contact &amp; Updates</h2>
-        <p>If you have privacy questions or requests, please open an issue on the project repository: <a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/issues" target="_blank" rel="noopener noreferrer" style="color:var(--orange-bright);text-decoration:underline;">GitHub Issues</a>.</p>
+        <h2>6. Children&rsquo;s Privacy</h2>
+        <p>NOVA VPN is not directed to children under 13. We do not knowingly collect personal information from children.</p>
+
+        <h2>7. Your Rights</h2>
+        <p>Because data stays on your device, you control it directly: clear session history from Stats, copy or clear diagnostics logs, uninstall the app to remove all local data, and revoke VPN permission in Android Settings at any time.</p>
+
+        <h2>8. Contact &amp; Updates</h2>
+        <p>For privacy questions or requests, open an issue on the project repository:</p>
+        <p><a href="https://github.com/ahmad-abdullah-chaudary/nova-vpn/issues" target="_blank" rel="noopener noreferrer" style="color:var(--orange-bright);text-decoration:underline;">https://github.com/ahmad-abdullah-chaudary/nova-vpn/issues</a></p>
+        <p>This policy may be updated from time to time. Continued use of NOVA VPN after changes take effect constitutes acceptance of the revised policy.</p>
       </div>
     </section>
   </main>
