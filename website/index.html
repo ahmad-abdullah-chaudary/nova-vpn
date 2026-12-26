@@ -31,7 +31,7 @@
         <div>
           <span class="pill">
             <span class="pill-dot"></span>
-            Version 2.6.1 · 18 MB Android APK
+            Version 2.7.0 · 18 MB Android APK
           </span>
           <h1 class="hero-title">
             Browse Freely.<br />
@@ -41,9 +41,9 @@
             A lightweight, glassmorphic Android VPN built on native <span class="mono">VpnService</span>. Switch across 52 countries, race live relays with automatic failover, and import custom SOCKS5, HTTP CONNECT, or Telegram proxies — with zero dummy data.
           </p>
           <div class="hero-cta">
-            <a href="https://raw.githubusercontent.com/ahmad-abdullah-chaudary/nova-vpn/main/releases/nova-vpn-2.6.1.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+            <a href="https://raw.githubusercontent.com/ahmad-abdullah-chaudary/nova-vpn/main/releases/nova-vpn-2.7.0.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Download APK (GitHub)
+              Download APK (Direct)
             </a>
             <a href="#screens" class="btn btn-secondary btn-lg">
               Explore App Screens
@@ -60,7 +60,7 @@
             </span>
             <span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Signed Release APK
+              Signed Release APK
             </span>
           </div>
         </div>
@@ -127,12 +127,160 @@
           <div class="stat-label">Global Country Profiles</div>
         </div>
         <div class="glass-card stat-tile">
-          <div class="stat-value">18×</div>
-          <div class="stat-label">Parallel Relay Racer</div>
+          <div class="stat-value">4</div>
+          <div class="stat-label">Proxy Hub Sources</div>
         </div>
         <div class="glass-card stat-tile">
           <div class="stat-value">0</div>
           <div class="stat-label">Fake or Dummy IPs</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="pill pill-amber">Quick Start</span>
+          <h2 class="section-title">Up and running in 60 seconds</h2>
+        </div>
+        <div class="steps-grid reveal">
+          <div class="glass-card step-card">
+            <div class="step-num">01</div>
+            <h3>Download the 18 MB APK</h3>
+            <p>Grab the latest release straight from GitHub Releases and install it on any Android 7.0+ device.</p>
+          </div>
+          <div class="glass-card step-card">
+            <div class="step-num">02</div>
+            <h3>Pick Auto, Country, or Custom</h3>
+            <p>Let Auto Location race 4 live proxy hubs, choose any of the 52 countries, run Scan Fast, or add your own SOCKS5/Telegram proxy.</p>
+          </div>
+          <div class="glass-card step-card">
+            <div class="step-num">03</div>
+            <h3>Tap Connect &amp; Verify</h3>
+            <p>Grant VPN permission once. NOVA VPN verifies the exit IP live and routes traffic through a high-throughput TUN engine.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proxy Sources & Rotation -->
+    <section class="section" id="proxy-sources">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="pill pill-emerald">Proxy Infrastructure</span>
+          <h2 class="section-title">Real-time proxy fetching from 4 verified hubs</h2>
+          <p class="section-subtitle">
+            NOVA VPN fetches live proxies from ProxyScrape, Proxifly, IPLocate, and GeoNode every time you connect — no stale lists, no dummy data.
+          </p>
+        </div>
+
+        <div class="features-grid reveal">
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon emerald">🔄</div>
+            <h3>Auto-Failover in Milliseconds</h3>
+            <p>If your active relay goes dead, NOVA VPN switches to a same-location standby in milliseconds — the TUN never tears down and your connection stays alive.</p>
+          </article>
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon amber">⚡</div>
+            <h3>Dual-Path Throughput</h3>
+            <p>Dedicated upload and download writer tasks per TCP flow eliminate speed asymmetry — you get maximum speed in both directions simultaneously.</p>
+          </article>
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon">🌐</div>
+            <h3>4 Live Proxy Hubs</h3>
+            <p>ProxyScrape, Proxifly, IPLocate, and GeoNode are always polled with short timeouts. Fresh proxies (even untested ones) enter the standby pool immediately.</p>
+          </article>
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon emerald">🛡</div>
+            <h3>Persistent Auto-Reconnect</h3>
+            <p>If your internet drops, the VPN pauses gracefully. When connectivity returns, NOVA VPN automatically reconnects to your same last location — no manual tap needed.</p>
+          </article>
+        </div>
+
+        <div class="glass-card prose-card reveal" style="max-width:900px;margin:24px auto;">
+          <h3>Verified Proxy Sources</h3>
+          <table class="spec-table">
+            <thead>
+              <tr><th>Source</th><th>Endpoint</th><th>Protocols</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ProxyScrape</strong></td>
+                <td class="mono">api.proxyscrape.com/v4/free-proxy-list/get</td>
+                <td>SOCKS5, HTTP CONNECT</td>
+                <td>Global + per-country, alive-only filter</td>
+              </tr>
+              <tr>
+                <td><strong>Proxifly</strong></td>
+                <td class="mono">cdn.jsdelivr.net/gh/proxifly/free-proxy-list@main/proxies/protocols/</td>
+                <td>SOCKS5, HTTPS</td>
+                <td>Fixed data.txt paths (socks5/https)</td>
+              </tr>
+              <tr>
+                <td><strong>IPLocate</strong></td>
+                <td class="mono">cdn.jsdelivr.net/gh/iplocate/free-proxy-list@main/protocols/</td>
+                <td>SOCKS5, HTTPS, HTTP</td>
+                <td>Plus per-country proxies.txt files</td>
+              </tr>
+              <tr>
+                <td><strong>GeoNode</strong></td>
+                <td class="mono">proxylist.geonode.com/api/proxy-list</td>
+                <td>SOCKS5, HTTPS</td>
+                <td>Sorted by lastChecked, global + country</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="pill">Built for Speed &amp; Stability</span>
+          <h2 class="section-title">Engineered for real-world networks</h2>
+          <p class="section-subtitle">
+            Every feature inside NOVA VPN is built natively in Kotlin and Jetpack Compose for real Android devices — without bloat, tracking SDKs, or fake metrics.
+          </p>
+        </div>
+        <div class="features-grid reveal">
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon">⚡</div>
+            <h3>High-Throughput TUN Engine</h3>
+            <p>64 KB reader buffers, 512 KB TCP socket buffers, batched writes, clean 1340-byte MSS clamping, and an out-of-order TCP reorder buffer prevent stalls and retransmits.</p>
+          </article>
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon emerald">🚀</div>
+            <h3>Instant QUIC Fallback</h3>
+            <p>Sends RFC 792 ICMP Port Unreachable (Type 3, Code 3) on non-DNS UDP packets so browsers and video apps fall back from UDP/443 to TCP/443 in under a millisecond.</p>
+          </article>
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon amber">🌐</div>
+            <h3>IPv6 AAAA Fast Answer</h3>
+            <p>Responds instantly with an empty NOERROR packet to AAAA DNS lookups inside the IPv4-only tunnel, preventing dual-stack connection timeouts.</p>
+          </article>
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon emerald">🧭</div>
+            <h3>Parallel Protected DNS Race</h3>
+            <p>Races 1.1.1.1 and 8.8.8.8 concurrently over protected UDP with a zero-copy cache, falling back to 9.9.9.9 and proxy TCP/53 only if UDP fails.</p>
+          </article>
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon">🔄</div>
+            <h3>Automatic Relay Failover</h3>
+            <p>Tracks per-relay failures and performs a seamless background switch to a fresh verified relay if the current node dies — same location, no tunnel teardown.</p>
+          </article>
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon amber">🧩</div>
+            <h3>Split Tunneling with App Icons</h3>
+            <p>Shows real app names and launcher icons asynchronously with instant search, letting you bypass the VPN for banking, local devices, or specific tools.</p>
+          </article>
+          <article class="glass-card feature-card interactive">
+            <div class="feature-icon emerald">🩺</div>
+            <h3>Diagnostics &amp; Log Tools</h3>
+            <p>Transparent status table showing Tunnel state, Android API, notification permission, ISP IP vs Exit IP, TCP flows, DNS count, and timestamped Copy/Clear logs.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -168,7 +316,7 @@
             </button>
             <button type="button" class="screen-tab-btn" data-screen-tab="settings">
               <div class="screen-tab-title">⚙️ Settings &amp; Split Tunnel</div>
-              <div class="screen-tab-desc">Auto Connect, Kill Switch, Appearance toggle, app-icon Split Tunneling, and Remove Ads option.</div>
+              <div class="screen-tab-desc">Auto Connect, Kill Switch, Appearance toggle, app-icon Split Tunneling, and Ad-Free Boost.</div>
             </button>
             <button type="button" class="screen-tab-btn" data-screen-tab="diagnostics">
               <div class="screen-tab-title">🩺 Diagnostics Logs</div>
@@ -198,147 +346,21 @@
       </div>
     </section>
 
-    <!-- Bento Features -->
-    <section class="section">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="pill">Built for Real Networks</span>
-          <h2 class="section-title">Engineered to stay fast after connecting</h2>
-          <p class="section-subtitle">
-            Version 2.6.0 fixes the bottlenecks that usually make userspace Android VPNs stall on modern sites and apps.
-          </p>
-        </div>
-
-        <div class="features-grid reveal">
-          <article class="glass-card feature-card interactive">
-            <div class="feature-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            </div>
-            <h3>Instant QUIC &amp; IPv6 Fallback</h3>
-            <p>Replies immediately with ICMP Port Unreachable for UDP/443 and empty NOERROR for AAAA DNS so Chrome and YouTube switch to TCP/IPv4 without stalling.</p>
-          </article>
-
-          <article class="glass-card feature-card interactive">
-            <div class="feature-icon emerald">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
-            </div>
-            <h3>Parallel Protected DNS Race</h3>
-            <p>Races 1.1.1.1 and 8.8.8.8 simultaneously over protected UDP with a fast zero-copy cache and automatic fallback to 9.9.9.9 or TCP/53.</p>
-          </article>
-
-          <article class="glass-card feature-card interactive">
-            <div class="feature-icon amber">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-9-9"/><polyline points="21 3 21 9 15 9"/></svg>
-            </div>
-            <h3>18-Worker Racer &amp; Failover</h3>
-            <p>Interleaves 7 live relay directories and continuously races nodes in a sliding window. If an active relay stalls, NOVA VPN automatically switches once.</p>
-          </article>
-
-          <article class="glass-card feature-card interactive">
-            <div class="feature-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-            </div>
-            <h3>Real-App Split Tunneling</h3>
-            <p>Search installed apps by their actual names and launcher icons to bypass the VPN for banking, local devices, or specific tools.</p>
-          </article>
-
-          <article class="glass-card feature-card interactive">
-            <div class="feature-icon emerald">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </div>
-            <h3>Kill Switch &amp; Always-On</h3>
-            <p>Optional Kill Switch prevents unencrypted leaks when no relay is reachable, paired with Android system Always-On VPN support.</p>
-          </article>
-
-          <article class="glass-card feature-card interactive">
-            <div class="feature-icon amber">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            </div>
-            <h3>Custom &amp; Telegram Proxies</h3>
-            <p>Import private SOCKS5, HTTP CONNECT, or <span class="mono">tg://socks</span> links in seconds for reliable speeds on restrictive cellular carriers.</p>
-          </article>
-        </div>
-
-        <div style="text-align:center;margin-top:32px;">
-          <a href="features.html" class="btn btn-secondary">Explore Full Technical Architecture →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Global Locations Preview -->
-    <section class="section">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="pill">Global Coverage</span>
-          <h2 class="section-title">52 countries, one tap away</h2>
-          <p class="section-subtitle">
-            Filter the real ISO country catalog included in NOVA VPN. Zero dummy hostnames — relays are discovered and verified live.
-          </p>
-        </div>
-
-        <div class="filter-bar reveal">
-          <div class="chip-row">
-            <button type="button" class="filter-chip active" data-region-filter="all">All</button>
-            <button type="button" class="filter-chip" data-region-filter="popular">Popular</button>
-            <button type="button" class="filter-chip" data-region-filter="europe">Europe</button>
-            <button type="button" class="filter-chip" data-region-filter="asia">Asia-Pacific</button>
-            <button type="button" class="filter-chip" data-region-filter="mea">Middle East &amp; Africa</button>
-            <button type="button" class="filter-chip" data-region-filter="americas">Americas</button>
-          </div>
-          <input type="search" id="country-search" class="search-input" placeholder="Search country or code…" aria-label="Search countries" />
-        </div>
-
-        <div class="countries-grid reveal" id="countries-grid" data-preview="true"></div>
-
-        <div style="text-align:center;margin-top:28px;">
-          <a href="locations.html" class="btn btn-secondary">View All 52 Countries →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- How It Works -->
-    <section class="section">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="pill pill-amber">Quick Start</span>
-          <h2 class="section-title">Up and running in 60 seconds</h2>
-        </div>
-
-        <div class="steps-grid reveal">
-          <div class="glass-card step-card">
-            <div class="step-num">01</div>
-            <h3>Download the 18 MB APK</h3>
-            <p>Grab the latest release straight from GitHub Releases and install it on any Android 7.0+ device.</p>
-          </div>
-          <div class="glass-card step-card">
-            <div class="step-num">02</div>
-            <h3>Pick Auto, Country, or Custom</h3>
-            <p>Let Auto Location race 7 live sources, choose any of the 52 countries, run Scan Fast, or add your own SOCKS5/Telegram proxy.</p>
-          </div>
-          <div class="glass-card step-card">
-            <div class="step-num">03</div>
-            <h3>Tap Connect &amp; Verify</h3>
-            <p>Grant VPN permission once. NOVA VPN verifies the exit IP live and routes traffic through a high-throughput TUN engine.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Final Download CTA -->
     <section class="section">
       <div class="container reveal">
         <div class="cta-banner">
-          <span class="pill pill-emerald">Latest Release · v2.6.1</span>
+          <span class="pill pill-emerald">Latest Release · v2.7.0</span>
           <h2>Ready to install NOVA VPN?</h2>
           <p>
-            Lightweight 18 MB Android APK, fast startup, Dark &amp; Light glassmorphic themes, and built-in Diagnostics transparency.
+            Lightweight 18 MB Android APK, fast startup, Dark glassmorphic theme, built-in Diagnostics transparency, and automatic same-location failover.
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;">
-            <a href="https://raw.githubusercontent.com/ahmad-abdullah-chaudary/nova-vpn/main/releases/nova-vpn-2.6.1.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+            <a href="https://raw.githubusercontent.com/ahmad-abdullah-chaudary/nova-vpn/main/releases/nova-vpn-2.7.0.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
               Download Latest APK
             </a>
             <a href="changelog.html" class="btn btn-secondary btn-lg">
-              Read v2.6.1 Notes
+              Read v2.7.0 Notes
             </a>
           </div>
         </div>

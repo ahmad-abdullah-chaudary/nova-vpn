@@ -3,7 +3,7 @@
 NOVA VPN is an Android `VpnService` app that routes device IPv4/IPv6 traffic into a local TUN device and relays TCP/DNS through user-selectable SOCKS5 or HTTP CONNECT proxies (live public relays plus custom proxies).
 
 - **Application ID:** `com.chaudaryglobal.novavpn` (internal Kotlin package namespace remains `com.example`)
-- **Version:** 2.6.1 (versionCode 9)
+- **Version:** 2.7.0 (versionCode 10)
 - **SDK:** minSdk 24, targetSdk / compileSdk 37
 - **Release owner:** Ahmad Abdullah Chaudary, Chaudary Global, PK
 

@@ -1,6 +1,6 @@
 /* Exact 52-country catalog mirrored from app/src/main/java/com/example/data/VpnCountryCatalog.kt */
 window.NOVA_SITE = {
-  version: "2.6.1",
+  version: "2.7.0",
   apkSize: "18 MB",
   minAndroid: "Android 7.0+ (API 24)",
   downloadUrl: "https://github.com/ahmad-abdullah-chaudary/nova-vpn/releases/latest",
