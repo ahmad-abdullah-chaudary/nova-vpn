@@ -53,8 +53,8 @@
           <a href="index.html" class="nav-link ${page === "home" ? "active" : ""}">Home</a>
           ${navItems.map((n) => `<a href="${n.href}" class="nav-link ${page === n.id ? "active" : ""}">${n.label}</a>`).join("")}
           <a href="support.html" class="nav-link ${page === "support" ? "active" : ""}">Support</a>
-          <a href="https://raw.githubusercontent.com/ahmad-abdullah-chaudary/nova-vpn/main/releases/nova-vpn-2.6.1.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin-top:8px;">
-            Download Latest APK (v2.6.1)
+          <a href="https://raw.githubusercontent.com/ahmad-abdullah-chaudary/nova-vpn/main/releases/nova-vpn-2.7.0.apk" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin-top:8px;">
+            Download Latest APK (v2.7.0)
           </a>
         </div>`;
       const menuBtn = document.getElementById("mobile-menu-toggle");
@@ -82,7 +82,7 @@
                 Browse Freely. Stay Secure. Lightweight 18 MB Android VPN built on VpnService with 52 countries, real IP verification, and custom proxy support.
               </p>
               <a href="${DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-                Download v2.6.0 APK
+                Download v2.7.0 APK
               </a>
             </div>
             <div class="footer-col">
@@ -108,7 +108,7 @@
           </div>
           <div class="footer-bottom">
             <span>© ${new Date().getFullYear()} NOVA VPN · Built for Android 7.0+ (API 24+)</span>
-            <span class="mono" style="font-size:0.8rem;">Version 2.6.0 · 18 MB APK</span>
+            <span class="mono" style="font-size:0.8rem;">Version 2.7.0 · 18 MB APK</span>
           </div>
         </div>`;
     }
@@ -610,7 +610,7 @@
     }
   }
 
-  /* 8. Live GitHub Release Metadata Loader (graceful fallback to v2.6.0) */
+  /* 8. Live GitHub Release Metadata Loader (graceful fallback to v2.7.0) */
   function initGitHubReleaseMeta() {
     const badge = document.getElementById("gh-latest-tag");
     const sizeEl = document.getElementById("gh-latest-size");
