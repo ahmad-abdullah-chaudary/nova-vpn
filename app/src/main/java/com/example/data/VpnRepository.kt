@@ -57,8 +57,9 @@ class VpnRepository(
                 val (fetched, summary) = LiveServerFetcher.fetchLivePublicServersWithSummary(protectSocket = protectSocket)
                 lastSourceSummary = summary
                 if (fetched.isEmpty()) {
+                    // Don't wipe the database if fetching fails — keep existing servers as fallback
                     return@withLock Result.failure(
-                        IllegalStateException("Unable to reach live server directories ($summary). Check internet or add a custom proxy.")
+                        IllegalStateException("Unable to reach live server directories ($summary). Using cached servers or add a custom proxy.")
                     )
                 }
                 dao.replacePublicServers(fetched)

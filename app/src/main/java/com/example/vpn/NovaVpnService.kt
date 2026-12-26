@@ -139,7 +139,7 @@ class NovaVpnService : VpnService() {
             if (hasInternet) return
             // Internet lost — remember state and gracefully stop the VPN so it can reconnect cleanly later.
             val snapshot = VpnRuntimeState.state.value
-            if (snapshot.status == VpnStatus.CONNECTED) {
+            if (snapshot.status == VpnStatus.CONNECTED && forwarder != null) {
                 wasConnectedBeforeInternetLoss = true
                 lastConnectedServerId = activeServer?.id
                 lastConnectedCountryCode = activeServer?.countryCode
@@ -182,20 +182,6 @@ class NovaVpnService : VpnService() {
         wakeLock?.acquire()
     }
 
-    /**
-     * Asks the user to whitelist NOVA VPN from battery optimization so Android
-     * doesn't kill the VPN service while the screen is off or the app is in the background.
-     */
-    fun requestBatteryOptimizationExemption(activity: android.app.Activity) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        if (!pm.isIgnoringBatteryOptimizations(packageName)) {
-            val intent = Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                .setData(android.net.Uri.parse("package:$packageName"))
-            activity.startActivity(intent)
-        }
-    }
-
     private fun releaseWakeLock() {
         wakeLock?.release()
         wakeLock = null
@@ -226,10 +212,12 @@ class NovaVpnService : VpnService() {
                 startConnection(serverId, countryCode)
             }
             else -> {
-                // Unknown action while connected — keep the service alive, don't tear down.
-                if (VpnRuntimeState.state.value.status == VpnStatus.CONNECTED) {
+                // Unknown/null intent while connected — keep the service alive, don't tear down.
+                if (VpnRuntimeState.state.value.status == VpnStatus.CONNECTED && forwarder != null) {
                     return START_STICKY
                 }
+                // We have a stale connected state with no actual tunnel — clean it up.
+                VpnRuntimeState.logDiagnostic("Stale connected state detected — cleaning up")
                 disconnectAndStop(saveSession = false, error = null)
             }
         }
@@ -308,6 +296,7 @@ class NovaVpnService : VpnService() {
             } catch (e: Exception) {
                 VpnRuntimeState.logDiagnostic("Connect crash: ${e.javaClass.simpleName} — ${e.message}")
                 // Don't tear down on error — keep service alive so user can retry.
+                cleanupConnectionState()
                 VpnRuntimeState.update {
                     it.copy(status = VpnStatus.DISCONNECTED, lastError = "Connection error: ${e.javaClass.simpleName}")
                 }
@@ -478,6 +467,7 @@ class NovaVpnService : VpnService() {
                 enterKillSwitchBlock("No live $targetName reachable. Kill Switch is blocking traffic.")
             } else {
                 // Don't tear down the whole service — just update UI and let user retry.
+                cleanupConnectionState()
                 VpnRuntimeState.update {
                     it.copy(status = VpnStatus.DISCONNECTED, lastError = errorText)
                 }
@@ -488,7 +478,7 @@ class NovaVpnService : VpnService() {
         val (verifiedServer, verifiedExitInfo) = discoveryResult
         VpnRuntimeState.logDiagnostic("OK: ${verifiedServer.host}:${verifiedServer.port} (${verifiedServer.pingMs} ms) -> ${verifiedExitInfo.ip}")
 
-        activeServer = verifiedServer
+        // TEARDOWN the old tunnel first (clears activeServer, forwarder, relayPool)
         teardownTunnel()
 
         val builder = Builder()
@@ -515,6 +505,8 @@ class NovaVpnService : VpnService() {
         val pfd = try {
             builder.establish()
         } catch (e: Exception) {
+            // TUN setup failed — clean up and report error, don't crash.
+            cleanupConnectionState()
             VpnRuntimeState.update {
                 it.copy(status = VpnStatus.DISCONNECTED, lastError = "TUN setup failed: ${e.message}")
             }
@@ -522,6 +514,7 @@ class NovaVpnService : VpnService() {
         }
 
         if (pfd == null) {
+            cleanupConnectionState()
             VpnRuntimeState.update {
                 it.copy(status = VpnStatus.DISCONNECTED, lastError = "VPN permission revoked or unavailable.")
             }
@@ -590,38 +583,54 @@ class NovaVpnService : VpnService() {
         startStatsTicker()
     }
 
+    /**
+     * Clears connection-related state without tearing down the TUN. Used when a connection
+     * attempt fails so we don't leave the service in a broken "connected but no tunnel" state.
+     */
+    private fun cleanupConnectionState() {
+        activeServer = null
+        relayPool = null
+        forwarder = null
+        vpnInterface = null
+        sessionStartMs = 0L
+    }
+
     private fun startSessionSaveJob() {
         sessionSaveJob?.cancel()
         sessionSaveJob = serviceScope.launch {
             while (isActive) {
-                delay(30_000) // Save session every 30 seconds while connected
-                val snap = VpnRuntimeState.state.value
-                if (snap.status == VpnStatus.CONNECTED && activeServer != null && sessionStartMs > 0L) {
-                    val now = System.currentTimeMillis()
-                    val duration = ((now - sessionStartMs) / 1000L).coerceAtLeast(0L)
-                    val rx = forwarder?.bytesDownloaded?.get() ?: snap.totalDownloadedBytes
-                    val tx = forwarder?.bytesUploaded?.get() ?: snap.totalUploadedBytes
-                    val session = VpnSessionEntity(
-                        serverId = activeServer!!.id,
-                        serverName = activeServer!!.displayName,
-                        countryCode = activeServer!!.countryCode,
-                        protocol = activeServer!!.protocolEnum.label,
-                        originalIp = originalIpString.ifBlank { snap.originalIp?.ip.orEmpty() },
-                        exitIp = snap.tunnelExitIp?.ip.orEmpty(),
-                        bytesDownloaded = rx,
-                        bytesUploaded = tx,
-                        peakDownloadBps = snap.peakDownloadBps,
-                        peakUploadBps = snap.peakUploadBps,
-                        startedAtMs = sessionStartMs,
-                        endedAtMs = now,
-                        durationSec = duration
-                    )
-                    runCatching {
-                        val repo = (application as NovaVpnApplication).repository
-                        serviceScope.launch {
-                            repo.recordSession(session)
+                try {
+                    delay(30_000) // Save session every 30 seconds while connected
+                    val snap = VpnRuntimeState.state.value
+                    if (snap.status == VpnStatus.CONNECTED && activeServer != null && sessionStartMs > 0L) {
+                        val now = System.currentTimeMillis()
+                        val duration = ((now - sessionStartMs) / 1000L).coerceAtLeast(0L)
+                        val rx = forwarder?.bytesDownloaded?.get() ?: snap.totalDownloadedBytes
+                        val tx = forwarder?.bytesUploaded?.get() ?: snap.totalUploadedBytes
+                        val session = VpnSessionEntity(
+                            serverId = activeServer!!.id,
+                            serverName = activeServer!!.displayName,
+                            countryCode = activeServer!!.countryCode,
+                            protocol = activeServer!!.protocolEnum.label,
+                            originalIp = originalIpString.ifBlank { snap.originalIp?.ip.orEmpty() },
+                            exitIp = snap.tunnelExitIp?.ip.orEmpty(),
+                            bytesDownloaded = rx,
+                            bytesUploaded = tx,
+                            peakDownloadBps = snap.peakDownloadBps,
+                            peakUploadBps = snap.peakUploadBps,
+                            startedAtMs = sessionStartMs,
+                            endedAtMs = now,
+                            durationSec = duration
+                        )
+                        runCatching {
+                            val repo = (application as NovaVpnApplication).repository
+                            serviceScope.launch {
+                                repo.recordSession(session)
+                            }
                         }
                     }
+                } catch (e: Exception) {
+                    VpnRuntimeState.logDiagnostic("Session save error: ${e.javaClass.simpleName} — ${e.message}")
                 }
             }
         }
@@ -658,39 +667,43 @@ class NovaVpnService : VpnService() {
             var prevRx = 0L
             var prevTx = 0L
             while (isActive) {
-                delay(1000L)
-                val f = forwarder ?: break
-                val rx = f.bytesDownloaded.get()
-                val tx = f.bytesUploaded.get()
-                val dlSpeed = (rx - prevRx).coerceAtLeast(0L)
-                val ulSpeed = (tx - prevTx).coerceAtLeast(0L)
-                prevRx = rx
-                prevTx = tx
+                try {
+                    delay(1000L)
+                    val f = forwarder ?: continue
+                    val rx = f.bytesDownloaded.get()
+                    val tx = f.bytesUploaded.get()
+                    val dlSpeed = (rx - prevRx).coerceAtLeast(0L)
+                    val ulSpeed = (tx - prevTx).coerceAtLeast(0L)
+                    prevRx = rx
+                    prevTx = tx
 
-                val elapsed = ((System.currentTimeMillis() - sessionStartMs) / 1000L).coerceAtLeast(0L)
-                val sample = SpeedSample(System.currentTimeMillis(), dlSpeed, ulSpeed)
+                    val elapsed = ((System.currentTimeMillis() - sessionStartMs) / 1000L).coerceAtLeast(0L)
+                    val sample = SpeedSample(System.currentTimeMillis(), dlSpeed, ulSpeed)
 
-                VpnRuntimeState.update { cur ->
-                    val history = (cur.speedHistory + sample).takeLast(30)
-                    cur.copy(
-                        downloadBps = dlSpeed,
-                        uploadBps = ulSpeed,
-                        totalDownloadedBytes = rx,
-                        totalUploadedBytes = tx,
-                        peakDownloadBps = maxOf(cur.peakDownloadBps, dlSpeed),
-                        peakUploadBps = maxOf(cur.peakUploadBps, ulSpeed),
-                        elapsedSeconds = elapsed,
-                        speedHistory = history,
-                        activeTcpFlows = f.activeFlowCount(),
-                        dnsQueriesResolved = f.dnsQueries.get()
-                    )
-                }
+                    VpnRuntimeState.update { cur ->
+                        val history = (cur.speedHistory + sample).takeLast(30)
+                        cur.copy(
+                            downloadBps = dlSpeed,
+                            uploadBps = ulSpeed,
+                            totalDownloadedBytes = rx,
+                            totalUploadedBytes = tx,
+                            peakDownloadBps = maxOf(cur.peakDownloadBps, dlSpeed),
+                            peakUploadBps = maxOf(cur.peakUploadBps, ulSpeed),
+                            elapsedSeconds = elapsed,
+                            speedHistory = history,
+                            activeTcpFlows = f.activeFlowCount(),
+                            dnsQueriesResolved = f.dnsQueries.get()
+                        )
+                    }
 
-                val srv = activeServer
-                if (srv != null) {
-                    val (dlVal, dlUnit) = CountryUtils.formatSpeedMbpsOrKbps(dlSpeed)
-                    val (ulVal, ulUnit) = CountryUtils.formatSpeedMbpsOrKbps(ulSpeed)
-                    updateNotification("${srv.countryName} · ↓ $dlVal $dlUnit  ↑ $ulVal $ulUnit")
+                    val srv = activeServer
+                    if (srv != null) {
+                        val (dlVal, dlUnit) = CountryUtils.formatSpeedMbpsOrKbps(dlSpeed)
+                        val (ulVal, ulUnit) = CountryUtils.formatSpeedMbpsOrKbps(ulSpeed)
+                        updateNotification("${srv.countryName} · ↓ $dlVal $dlUnit  ↑ $ulVal $ulUnit")
+                    }
+                } catch (e: Exception) {
+                    VpnRuntimeState.logDiagnostic("Stats ticker error: ${e.javaClass.simpleName} — ${e.message}")
                 }
             }
         }
@@ -754,7 +767,6 @@ class NovaVpnService : VpnService() {
         releaseWakeLock()
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
         // Don't call stopSelf() — let Android manage the service lifecycle.
-        // stopSelf() can cause the service to be destroyed and recreated, losing state.
         disconnecting = false
     }
 
@@ -762,11 +774,10 @@ class NovaVpnService : VpnService() {
         healthJob?.cancel()
         healthJob = serviceScope.launch {
             while (isActive) {
-                // Check every 5 seconds for fast failover
-                delay(5_000)
-                val pool = relayPool ?: continue
-                val active = pool.activeRelay()
-                runCatching {
+                try {
+                    delay(5_000)
+                    val pool = relayPool ?: continue
+                    val active = pool.activeRelay()
                     val probe = PublicIpService.probeProxyExitIp(
                         server = active,
                         timeoutMs = 2500,
@@ -797,6 +808,9 @@ class NovaVpnService : VpnService() {
                             requestStandbyReplenish("patrol unhealthy", force = true)
                         }
                     }
+                } catch (e: Exception) {
+                    VpnRuntimeState.logDiagnostic("Health patrol error: ${e.javaClass.simpleName} — ${e.message}")
+                    // Don't crash — continue patrolling
                 }
             }
         }
@@ -881,6 +895,7 @@ class NovaVpnService : VpnService() {
         forwarder = null
         runCatching { vpnInterface?.close() }
         vpnInterface = null
+        activeServer = null
     }
 
     override fun onRevoke() {
