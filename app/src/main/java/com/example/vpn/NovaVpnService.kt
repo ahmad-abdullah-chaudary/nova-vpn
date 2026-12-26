@@ -1033,5 +1033,20 @@ class NovaVpnService : VpnService() {
                 }
             }
         }
+
+        /**
+         * Asks the user to whitelist NOVA VPN from battery optimization so Android
+         * doesn't kill the VPN service while the screen is off or the app is in the background.
+         * Call this from MainActivity.onCreate on first launch.
+         */
+        fun requestBatteryOptimizationExemption(activity: android.app.Activity) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+            val pm = activity.getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!pm.isIgnoringBatteryOptimizations(activity.packageName)) {
+                val intent = Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                    .setData(android.net.Uri.parse("package:${activity.packageName}"))
+                activity.startActivity(intent)
+            }
+        }
     }
 }
