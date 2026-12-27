@@ -58,7 +58,6 @@ class NovaVpnService : VpnService() {
     private var originalIpString: String = ""
     private var killSwitchEnabled: Boolean = false
     @Volatile private var patrolFailures: Int = 0
-    @Volatile private var socketProtector: ((Socket) -> Boolean)? = null
     @Volatile private var relayPool: RelayPool? = null
     @Volatile private var disconnecting: Boolean = false
     private var wakeLock: PowerManager.WakeLock? = null
@@ -149,6 +148,7 @@ class NovaVpnService : VpnService() {
         }
         serviceScope.launch {
             val repo = (application as NovaVpnApplication).repository
+            repo.socketProtector = { sock -> protect(sock) }
             val state = repo.getConnectedStateOnce()
             if (state != null && state.serverId != null) {
                 VpnRuntimeState.logDiagnostic("Restoring persistent connection to ${state.serverId}")
@@ -192,6 +192,7 @@ class NovaVpnService : VpnService() {
                 val serverId = intent.getStringExtra(EXTRA_SERVER_ID)
                 val countryCode = intent.getStringExtra(EXTRA_COUNTRY_CODE)
                 killSwitchEnabled = intent.getBooleanExtra(EXTRA_KILL_SWITCH, false)
+                (application as NovaVpnApplication).repository.socketProtector = { sock -> protect(sock) }
                 startConnection(serverId, countryCode)
             }
             else -> {
@@ -259,7 +260,6 @@ class NovaVpnService : VpnService() {
             )
         }
 
-        socketProtector = { sock -> protect(sock) }
         patrolFailures = 0
 
         connectJob = serviceScope.launch {
@@ -289,6 +289,7 @@ class NovaVpnService : VpnService() {
         isNetworkSwitch: Boolean
     ) {
         val repo = (application as NovaVpnApplication).repository
+        repo.socketProtector = { sock -> protect(sock) }
         val settings = withContext(Dispatchers.IO) { repo.getSettingsOnce() }
         killSwitchEnabled = settings.killSwitch
 
@@ -326,7 +327,7 @@ class NovaVpnService : VpnService() {
                 val fetched = withTimeoutOrNull(4_000L) {
                     PublicIpService.fetchCurrentPublicIp(
                         timeoutSec = 3L,
-                        protectSocket = socketProtector
+                        protectSocket = repo.socketProtector
                     )
                 }
                 if (fetched != null) {
@@ -339,7 +340,8 @@ class NovaVpnService : VpnService() {
         val boostActive = settings.isBoostActive || settings.adsRemoved
         val liveStats = com.example.data.VpnRepository.BatchStats()
 
-        val discoveryResult = withTimeoutOrNull(45_000L) {
+        var discoveryResult: Pair<VpnServerEntity, PublicIpInfo>? = null
+        withTimeoutOrNull(45_000L) {
             var verifiedServer: VpnServerEntity? = null
             var verifiedExitInfo: PublicIpInfo? = null
 
@@ -358,7 +360,7 @@ class NovaVpnService : VpnService() {
                     countryCode = countryCode,
                     protocolPreference = settings.protocolPreference,
                     boostMode = boostActive,
-                    protectSocket = socketProtector,
+                    protectSocket = repo.socketProtector,
                     onProgress = onProgressInner,
                     onDiagnostic = onProgressInner,
                     sharedStats = liveStats
@@ -366,7 +368,7 @@ class NovaVpnService : VpnService() {
                 else -> repo.findBestVerifiedServer(
                     protocolPreference = settings.protocolPreference,
                     boostMode = boostActive,
-                    protectSocket = socketProtector,
+                    protectSocket = repo.socketProtector,
                     onProgress = onProgressInner,
                     onDiagnostic = onProgressInner,
                     sharedStats = liveStats
@@ -397,7 +399,7 @@ class NovaVpnService : VpnService() {
                     val probe = PublicIpService.probeProxyExitIp(
                         server = candidateServer,
                         timeoutMs = 6000,
-                        protectSocket = socketProtector
+                        protectSocket = repo.socketProtector
                     )
                     if (probe is ProxyProbeResult.Success) {
                         val exitInfo = probe.info
@@ -425,7 +427,7 @@ class NovaVpnService : VpnService() {
                 }
             }
 
-            if (verifiedServer != null && verifiedExitInfo != null) {
+            discoveryResult = if (verifiedServer != null && verifiedExitInfo != null) {
                 verifiedServer to verifiedExitInfo
             } else {
                 null
@@ -448,7 +450,7 @@ class NovaVpnService : VpnService() {
                     repo.findBestVerifiedServer(
                         protocolPreference = settings.protocolPreference,
                         boostMode = boostActive,
-                        protectSocket = socketProtector,
+                        protectSocket = repo.socketProtector,
                         onProgress = onProgress,
                         onDiagnostic = onProgress,
                         sharedStats = liveStats
@@ -459,7 +461,7 @@ class NovaVpnService : VpnService() {
                     val retryProbe = PublicIpService.probeProxyExitIp(
                         server = retryServer,
                         timeoutMs = 6000,
-                        protectSocket = socketProtector
+                        protectSocket = repo.socketProtector
                     )
                     if (retryProbe is ProxyProbeResult.Success) {
                         val verifiedServer = retryServer
@@ -468,102 +470,12 @@ class NovaVpnService : VpnService() {
                         activeServer = verifiedServer
                         teardownTunnel()
 
-                        val builder = Builder()
-                            .setSession("NOVA VPN · ${verifiedServer.displayName}")
-                            .setMtu(1400)
-                            .addAddress("10.88.0.2", 32)
-                            .addRoute("0.0.0.0", 0)
-                            .addAddress("fd00:0:0:0:0:0:0:2", 64)
-                            .addRoute("::", 0)
-                            .addDnsServer("1.1.1.1")
-                            .addDnsServer("8.8.8.8")
-                            .setBlocking(true)
-
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            builder.setMetered(false)
-                        }
-
-                        settings.excludedPackages.forEach { pkg ->
-                            runCatching { builder.addDisallowedApplication(pkg) }
-                        }
-
-                        val pfd = try {
-                            builder.establish()
-                        } catch (e: Exception) {
-                            cleanupConnectionState()
-                            VpnRuntimeState.update {
-                                it.copy(status = VpnStatus.DISCONNECTED, lastError = "TUN setup failed: ${e.message}")
-                            }
-                            return
-                        }
-
-                        if (pfd == null) {
-                            cleanupConnectionState()
-                            VpnRuntimeState.update {
-                                it.copy(status = VpnStatus.DISCONNECTED, lastError = "VPN permission revoked or unavailable.")
-                            }
-                            return
-                        }
-
-                        vpnInterface = pfd
-                        val pool = RelayPool(
-                            initialRelay = verifiedServer,
-                            initialStandbys = withContext(Dispatchers.IO) {
-                                repo.getStandbyRelays(
-                                    countryCode = verifiedServer.countryCode,
-                                    protocolPreference = settings.protocolPreference,
-                                    preferProtocol = settings.protocolPreference,
-                                    excludeIds = emptyList(),
-                                    limit = RelayPool.DEFAULT_MAX_STANDBYS,
-                                    maxAgeMs = 5 * 60_000
-                                )
-                            }
+                        establishTunnel(
+                            verifiedServer = verifiedServer,
+                            verifiedExitInfo = verifiedExitInfo,
+                            settings = settings,
+                            repo = repo
                         )
-                        relayPool = pool
-                        val newForwarder = TunForwarder(
-                            tunFd = pfd,
-                            relayPool = pool,
-                            protectSocket = { sock -> protect(sock) },
-                            protectDatagram = { dg -> protect(dg) },
-                            onRelayPromoted = ::handleRelayPromoted,
-                            onRelayInvalidated = { failed, reason -> handleRelayInvalidated(failed, reason) },
-                            onRelayCorrected = ::handleRelayCorrected,
-                            onStandbysNeeded = { requestStandbyReplenish("forwarder standbys low", force = false) }
-                        )
-                        forwarder = newForwarder
-                        newForwarder.start()
-                        startHealthPatrol()
-                        startSessionSaveJob()
-
-                        sessionStartMs = System.currentTimeMillis()
-                        VpnRuntimeState.update {
-                            it.copy(
-                                status = VpnStatus.CONNECTED,
-                                statusMessage = "Connected",
-                                activeServer = verifiedServer,
-                                tunnelExitIp = verifiedExitInfo,
-                                connectedSinceMs = sessionStartMs,
-                                elapsedSeconds = 0L,
-                                downloadBps = 0L,
-                                uploadBps = 0L,
-                                totalDownloadedBytes = 0L,
-                                totalUploadedBytes = 0L,
-                                peakDownloadBps = 0L,
-                                peakUploadBps = 0L,
-                                speedHistory = emptyList(),
-                                lastError = null
-                            )
-                        }
-
-                        repo.saveConnectedState(
-                            serverId = verifiedServer.id,
-                            countryCode = verifiedServer.countryCode,
-                            exitIp = verifiedExitInfo.ip,
-                            connectedSinceMs = sessionStartMs
-                        )
-
-                        updateNotification("${verifiedServer.countryName} · ${verifiedExitInfo.ip}")
-                        startStatsTicker()
                         return
                     }
                 }
@@ -581,13 +493,27 @@ class NovaVpnService : VpnService() {
             return
         }
 
-        val (verifiedServer, verifiedExitInfo) = discoveryResult
+        val (verifiedServer, verifiedExitInfo) = discoveryResult!!
         VpnRuntimeState.logDiagnostic("OK: ${verifiedServer.host}:${verifiedServer.port} (${verifiedServer.pingMs} ms) -> ${verifiedExitInfo.ip}")
 
         teardownTunnel()
 
         activeServer = verifiedServer
 
+        establishTunnel(
+            verifiedServer = verifiedServer,
+            verifiedExitInfo = verifiedExitInfo,
+            settings = settings,
+            repo = repo
+        )
+    }
+
+    private suspend fun establishTunnel(
+        verifiedServer: VpnServerEntity,
+        verifiedExitInfo: PublicIpInfo,
+        settings: com.example.data.model.UserSettings,
+        repo: com.example.data.VpnRepository
+    ) {
         val builder = Builder()
             .setSession("NOVA VPN · ${verifiedServer.displayName}")
             .setMtu(1400)
@@ -873,7 +799,7 @@ class NovaVpnService : VpnService() {
                     val probe = PublicIpService.probeProxyExitIp(
                         server = active,
                         timeoutMs = 6000,
-                        protectSocket = socketProtector
+                        protectSocket = (application as NovaVpnApplication).repository.socketProtector
                     )
                     when (probe) {
                         is ProxyProbeResult.Success -> {
@@ -937,7 +863,7 @@ class NovaVpnService : VpnService() {
                     excludeIds = pool.knownIds(),
                     needed = 4,
                     budgetMs = 20_000,
-                    protectSocket = socketProtector,
+                    protectSocket = repo.socketProtector,
                     onDiagnostic = { VpnRuntimeState.logDiagnostic(it) }
                 )
                 val second = pool.addStandbys(discovered)

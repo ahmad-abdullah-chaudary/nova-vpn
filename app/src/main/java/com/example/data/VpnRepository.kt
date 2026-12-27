@@ -11,6 +11,7 @@ import com.example.data.model.VpnServerEntity
 import com.example.data.model.VpnSessionEntity
 import com.example.data.remote.LiveServerFetcher
 import com.example.data.remote.PublicIpService
+import com.example.data.remote.PublicIpService.ProxyProbeResult
 import com.example.vpn.ProxyConnector
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -21,11 +22,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.net.Socket
+import java.util.concurrent.TimeUnit
 
 class VpnRepository(
     private val dao: NovaDao,
@@ -39,6 +40,7 @@ class VpnRepository(
 
     suspend fun getSettingsOnce(): UserSettings = settingsStore.getSettingsOnce()
     suspend fun getServerById(id: String): VpnServerEntity? = dao.getServerById(id)
+    suspend fun getAllServersOnce(): List<VpnServerEntity> = dao.getAllServersOnce()
 
     suspend fun fetchCurrentPublicIp(): PublicIpInfo? = PublicIpService.fetchCurrentPublicIp()
 
@@ -48,52 +50,31 @@ class VpnRepository(
     @Volatile
     private var lastSourceSummary: String = ""
 
+    @Volatile
+    var socketProtector: ((Socket) -> Boolean)? = null
+
     suspend fun refreshLiveServers(
         protectSocket: ((Socket) -> Boolean)? = null,
         skipPrePing: Boolean = false
     ): Result<Int> = withContext(Dispatchers.IO) {
         refreshMutex.withLock {
             try {
-                val (fetched, summary) = LiveServerFetcher.fetchLivePublicServersWithSummary(protectSocket = protectSocket)
+                val (fetched, summary) = LiveServerFetcher.fetchLivePublicServersWithSummary(
+                    protectSocket = protectSocket
+                )
                 lastSourceSummary = summary
                 if (fetched.isEmpty()) {
-                    // Don't wipe the database if fetching fails — keep existing servers as fallback
                     return@withLock Result.failure(
-                        IllegalStateException("Unable to reach live server directories ($summary). Using cached servers or add a custom proxy.")
+                        IllegalStateException(
+                            "Unable to reach live server directories ($summary). Check internet or add a custom proxy."
+                        )
                     )
                 }
                 dao.replacePublicServers(fetched)
                 lastPoolRefreshMs = System.currentTimeMillis()
 
                 if (!skipPrePing) {
-                    // Concurrently measure real TCP latency for top 40 nodes for UI server list sorting
-                    val semaphore = Semaphore(16)
-                    coroutineScope {
-                        fetched.take(40).map { server ->
-                            async {
-                                semaphore.withPermit {
-                                    val ping = ProxyConnector.measureTcpPingMs(
-                                        host = server.host,
-                                        port = server.port,
-                                        timeoutMs = 1400,
-                                        protectSocket = protectSocket
-                                    )
-                                    if (ping > 0) {
-                                        dao.updateServerProbeResult(
-                                            id = server.id,
-                                            pingMs = ping,
-                                            verified = false,
-                                            checkedAt = System.currentTimeMillis(),
-                                            exitIp = null,
-                                            countryCode = "",
-                                            countryName = "",
-                                            city = ""
-                                        )
-                                    }
-                                }
-                            }
-                        }.awaitAll()
-                    }
+                    prePingServers(fetched, protectSocket)
                 }
                 Result.success(fetched.size)
             } catch (e: CancellationException) {
@@ -104,10 +85,36 @@ class VpnRepository(
         }
     }
 
-    /**
-     * Fetches fresh live relay nodes specifically for a single ISO country code (e.g. "US", "DE", "SG"),
-     * saves them in Room, and optionally probes their real TCP latency.
-     */
+    private suspend fun prePingServers(
+        servers: List<VpnServerEntity>,
+        protectSocket: ((Socket) -> Boolean)?
+    ) = withContext(Dispatchers.IO) {
+        coroutineScope {
+            servers.map { server ->
+                async {
+                    val ping = ProxyConnector.measureTcpPingMs(
+                        host = server.host,
+                        port = server.port,
+                        timeoutMs = 3000,
+                        protectSocket = protectSocket
+                    )
+                    if (ping > 0) {
+                        dao.updateServerProbeResult(
+                            id = server.id,
+                            pingMs = ping,
+                            verified = false,
+                            checkedAt = System.currentTimeMillis(),
+                            exitIp = null,
+                            countryCode = "",
+                            countryName = "",
+                            city = ""
+                        )
+                    }
+                }
+            }.awaitAll()
+        }
+    }
+
     suspend fun fetchAndProbeCountry(
         countryCode: String,
         protectSocket: ((Socket) -> Boolean)? = null,
@@ -118,36 +125,12 @@ class VpnRepository(
         if (fetched.isNotEmpty()) {
             dao.upsertServers(fetched)
             if (!skipPrePing) {
-                val semaphore = Semaphore(12)
-                coroutineScope {
-                    fetched.take(20).map { server ->
-                        async {
-                            semaphore.withPermit {
-                                val ping = ProxyConnector.measureTcpPingMs(
-                                    host = server.host,
-                                    port = server.port,
-                                    timeoutMs = 1500,
-                                    protectSocket = protectSocket
-                                )
-                                if (ping > 0) {
-                                    dao.updateServerProbeResult(
-                                        id = server.id,
-                                        pingMs = ping,
-                                        verified = false,
-                                        checkedAt = System.currentTimeMillis(),
-                                        exitIp = null,
-                                        countryCode = "",
-                                        countryName = "",
-                                        city = ""
-                                    )
-                                }
-                            }
-                        }
-                    }.awaitAll()
-                }
+                prePingServers(fetched, protectSocket)
             }
+            dao.getAllServersOnce().filter { it.countryCode.equals(cc, ignoreCase = true) }
+        } else {
+            emptyList()
         }
-        dao.getAllServersOnce().filter { it.countryCode.equals(cc, ignoreCase = true) }
     }
 
     class BatchStats {
@@ -172,10 +155,6 @@ class VpnRepository(
         }
     }
 
-    /**
-     * Continuous sliding-window concurrent racer: launches [workerCount] workers that immediately
-     * grab the next node the moment any dead relay fails — zero barrier stalls!
-     */
     private suspend fun raceCandidatesSlidingWindow(
         candidates: List<VpnServerEntity>,
         preferredCountryCode: String?,
@@ -214,7 +193,7 @@ class VpnRepository(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        null to PublicIpService.ProxyProbeResult.ProxyUnreachable(e.javaClass.simpleName)
+                        null to ProxyProbeResult.ProxyUnreachable(e.javaClass.simpleName)
                     }
                     val finished = doneCount.incrementAndGet()
                     stats.incTested()
@@ -228,14 +207,13 @@ class VpnRepository(
                                 break
                             }
                         } else {
-                            // Node redirected out of target country — treat as target mismatch
                             stats.recordTargetFailed("wrong country (${entity.countryCode})")
                         }
                     } else {
                         when (result) {
-                            is PublicIpService.ProxyProbeResult.ProxyUnreachable -> stats.recordUnreachable(result.reason)
-                            is PublicIpService.ProxyProbeResult.TunnelTargetFailed -> stats.recordTargetFailed(result.reason)
-                            is PublicIpService.ProxyProbeResult.Success -> Unit
+                            is ProxyProbeResult.ProxyUnreachable -> stats.recordUnreachable(result.reason)
+                            is ProxyProbeResult.TunnelTargetFailed -> stats.recordTargetFailed(result.reason)
+                            is ProxyProbeResult.Success -> Unit
                         }
                     }
                     if (finished % 6 == 0 && !winnerFound.get()) {
@@ -258,8 +236,7 @@ class VpnRepository(
                 winnerFound.set(true)
                 return@coroutineScope first
             }
-            // Wait up to 350ms for a faster sibling already finishing handshake
-            val faster = kotlinx.coroutines.withTimeoutOrNull(350L) {
+            val faster = withTimeoutOrNull(350L) {
                 var candidate = first
                 while (true) {
                     val next = resultChannel.receiveCatching().getOrNull() ?: break
@@ -279,10 +256,6 @@ class VpnRepository(
         }
     }
 
-    /**
-     * Interleaves servers round-robin by `source` so every concurrent probe wave tests diverse
-     * directories instead of burning all slots on one stale list.
-     */
     private fun interleaveBySource(list: List<VpnServerEntity>): List<VpnServerEntity> {
         val customs = list.filter { it.isCustom }
         val recentlyVerified = list.filter {
@@ -314,10 +287,6 @@ class VpnRepository(
         return result
     }
 
-    /**
-     * Country-level real IP switcher: finds and end-to-end verifies a live node inside [countryCode].
-     * Always queries live country-filtered directories if no cached candidates exist or all cached fail.
-     */
     suspend fun findBestVerifiedServerForCountry(
         countryCode: String,
         protocolPreference: ProtocolPreference,
@@ -348,14 +317,14 @@ class VpnRepository(
         }
         onDiagnostic?.invoke("$countryName pool: ${candidates.size} nodes")
 
-        val prioritized = interleaveBySource(candidates).take(if (boostMode) 60 else 50)
+        val prioritized = interleaveBySource(candidates)
         onProgress?.invoke("Testing ${prioritized.size} $countryName relays…")
         raceCandidatesSlidingWindow(
             candidates = prioritized,
             preferredCountryCode = cc,
             timeoutMs = 2600,
             workerCount = 16,
-            protectSocket = protectSocket,
+            protectSocket = socketProtector,
             stats = sharedStats,
             onProgress = onProgress
         )?.let { return@withContext it }
@@ -365,15 +334,15 @@ class VpnRepository(
             val fresh = fetchAndProbeCountry(cc, protectSocket = protectSocket, skipPrePing = true)
             if (fresh.isNotEmpty()) {
                 val freshFiltered = interleaveBySource(
-                    fresh.filterByProtocol(protocolPreference).ifEmpty { fresh }
-                ).take(50)
+                    fresh.filterByProtocol(protocolPreference).ifEmpty { fresh }.toList()
+                )
                 onDiagnostic?.invoke("Refreshed $countryName pool: ${fresh.size} nodes")
                 raceCandidatesSlidingWindow(
                     candidates = freshFiltered,
                     preferredCountryCode = cc,
                     timeoutMs = 2600,
                     workerCount = 16,
-                    protectSocket = protectSocket,
+                    protectSocket = socketProtector,
                     stats = sharedStats,
                     onProgress = onProgress
                 )?.let { return@withContext it }
@@ -409,16 +378,15 @@ class VpnRepository(
                 onDiagnostic?.invoke("Sources: $lastSourceSummary (${if (res.isSuccess) "ok" else "err"})")
             }
         }
-        // If live fetch returned empty but we have cached servers, use them instead of failing
         if (all.isEmpty()) {
-            onDiagnostic?.invoke("Directory unreachable (0 nodes loaded · $lastSourceSummary) - using cached servers")
+            onDiagnostic?.invoke("Directory unreachable (0 nodes loaded · $lastSourceSummary)")
             return@withContext null
         }
         onDiagnostic?.invoke("Loaded pool: ${all.size} nodes")
 
         suspend fun runPool(pool: List<VpnServerEntity>, maxNodes: Int): VpnServerEntity? {
-            val filtered = pool.filterByProtocol(protocolPreference).ifEmpty { pool }
-            val prioritized = interleaveBySource(filtered).take(maxNodes)
+            val filtered = pool.filterByProtocol(protocolPreference).ifEmpty { pool }.toList()
+            val prioritized = interleaveBySource(filtered)
 
             val customs = prioritized.filter { it.isCustom }
             if (customs.isNotEmpty()) {
@@ -442,7 +410,7 @@ class VpnRepository(
             )
         }
 
-        runPool(all, if (boostMode) 140 else 120)?.let { return@withContext it }
+        runPool(all, all.size)?.let { return@withContext it }
 
         if (!refreshed) {
             onProgress?.invoke("Refreshing relay directory…")
@@ -450,7 +418,7 @@ class VpnRepository(
             val freshAll = dao.getAllServersOnce()
             onDiagnostic?.invoke("Refreshed pool: ${freshAll.size} nodes · $lastSourceSummary (${if (res.isSuccess) "ok" else "err"})")
             if (freshAll.isNotEmpty()) {
-                runPool(freshAll, 120)?.let { return@withContext it }
+                runPool(freshAll, freshAll.size)?.let { return@withContext it }
             }
         }
 
@@ -480,11 +448,6 @@ class VpnRepository(
         ProtocolPreference.HTTP_CONNECT -> ProxyProtocol.HTTP_CONNECT
     }
 
-    /**
-     * Public standby pool lookup: verified, recently probed, same-country public relays suitable for
-     * per-flow failover and background rotation. Excludes [excludeIds] (active, standbys, and
-     * relays still in unhealthy cooldown).
-     */
     suspend fun getStandbyRelays(
         countryCode: String,
         protocolPreference: ProtocolPreference,
@@ -503,19 +466,19 @@ class VpnRepository(
             .filter { it.countryCode.equals(cc, ignoreCase = true) }
             .filter { it.isVerified }
             .filter { it.lastExitIp.isNullOrBlank().not() }
-            // Accept untested fresh proxies (pingMs = -1) from the hubs so the standby pool is never empty.
             .filter { it.pingMs >= -1 && it.pingMs <= 5000 }
             .filter { now - it.lastCheckedMs <= maxAgeMs }
             .filterByProtocol(protocolPreference)
             .sortedWith(
-                compareBy<VpnServerEntity> { preferredProtocol(preferProtocol) != null && it.protocolEnum != preferredProtocol(preferProtocol)!! }
+                compareBy<VpnServerEntity> {
+                    preferredProtocol(preferProtocol) != null && it.protocolEnum != preferredProtocol(preferProtocol)!!
+                }
                     .thenBy { if (it.pingMs > 0) it.pingMs else Int.MAX_VALUE }
                     .thenByDescending { it.lastCheckedMs }
             )
             .take(limit)
     }
 
-    /** Marks a relay as no longer verified so discovery won't prefer it until re-probed. */
     suspend fun markServerUnverified(serverId: String) = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         dao.updateServerProbeResult(
@@ -530,21 +493,12 @@ class VpnRepository(
         )
     }
 
-    /**
-     * Persists a successful health-patrol probe so the relay stays eligible for standbys and UI
-     * sorting without re-probing on every connection.
-     */
     suspend fun recordRelayHealth(server: VpnServerEntity) = withContext(Dispatchers.IO) {
         dao.upsertServer(
             server.copy(isVerified = true, lastCheckedMs = System.currentTimeMillis())
         )
     }
 
-    /**
-     * Discovers and end-to-end verifies up to [needed] same-country standbys within [budgetMs].
-     * Uses cached verified standbys first, then races live country directory results through the
-     * protected probe socket. Failures are not persisted (this is discovery, not selection).
-     */
     suspend fun discoverStandbyRelays(
         countryCode: String,
         protocolPreference: ProtocolPreference,
@@ -561,7 +515,6 @@ class VpnRepository(
         val excluded = excludeIds.toHashSet()
         val verified = mutableListOf<VpnServerEntity>()
 
-        // Always include already-verified cached standbys (they're immediately usable).
         val cached = dao.getAllServersOnce()
             .filter { !it.isCustom }
             .filter { it.id !in excluded }
@@ -572,8 +525,6 @@ class VpnRepository(
             .filterByProtocol(protocolPreference)
         verified += cached
 
-        // Always fetch live hub sources (ProxyScrape, Proxifly, IPLocate, GeoNode) so fresh
-        // proxies are utilized even when cached standbys exist.
         val fetched = LiveServerFetcher.fetchLiveServersForCountry(cc, protectSocket = protectSocket)
             .filter { it.countryCode.equals(cc, ignoreCase = true) }
             .filter { !it.isCustom }
@@ -583,39 +534,34 @@ class VpnRepository(
             .filterByProtocol(protocolPreference)
             .distinctBy { it.id }
 
-        // Verify cached-first (no re-probe needed) then race live hub candidates.
         val toVerify = fetched.take(needed * 8)
         val checked = java.util.concurrent.atomic.AtomicInteger(0)
-        kotlinx.coroutines.withTimeoutOrNull(budgetMs) {
+        withTimeoutOrNull(budgetMs) {
             coroutineScope {
-                val queue = Channel<VpnServerEntity>(Channel.UNLIMITED)
+                val queue = Channel<VpnServerEntity>(capacity = Channel.UNLIMITED)
                 toVerify.forEach { queue.trySend(it) }
                 queue.close()
                 val workerCount = minOf(16, toVerify.size)
-                val semaphore = Semaphore(workerCount)
                 val workers = (0 until workerCount).map {
                     launch {
                         for (server in queue) {
-                            if (verified.size >= needed * 2) break
-                            semaphore.withPermit {
-                                if (verified.size >= needed * 2) break
-                                val (entity, _) = try {
-                                    verifyWithOutcome(
-                                        server = server,
-                                        timeoutMs = 2400,
-                                        protectSocket = protectSocket,
-                                        persistFailures = false
-                                    )
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (_: Exception) {
-                                    null to null
-                                }
-                                if (entity != null) verified.add(entity)
-                                val c = checked.incrementAndGet()
-                                if (c % 5 == 0) {
-                                    onDiagnostic?.invoke("Standby discovery $c/${toVerify.size}…")
-                                }
+                            if (verified.size >= needed * 2) return@launch
+                            val (entity, _) = try {
+                                verifyWithOutcome(
+                                    server = server,
+                                    timeoutMs = 2400,
+                                    protectSocket = protectSocket,
+                                    persistFailures = false
+                                )
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                null to null
+                            }
+                            if (entity != null) verified.add(entity)
+                            val c = checked.incrementAndGet()
+                            if (c % 5 == 0) {
+                                onDiagnostic?.invoke("Standby discovery $c/${toVerify.size}…")
                             }
                         }
                     }
@@ -623,7 +569,6 @@ class VpnRepository(
                 workers.forEach { it.join() }
             }
         }
-        // Return the best `needed` standbys (measured ping first), mixing cached + newly verified hub relays.
         return@withContext verified
             .distinctBy { it.id }
             .sortedWith(
@@ -633,10 +578,6 @@ class VpnRepository(
             .take(needed)
     }
 
-    /**
-     * Scans live relays with an 18-worker sliding window and saves ALL working verified nodes
-     * found (without stopping at the first node) so the Fast tab reflects real verified latency.
-     */
     suspend fun scanFastVerifiedServers(
         protocolPreference: ProtocolPreference = ProtocolPreference.AUTO,
         maxCandidates: Int = 72,
@@ -653,7 +594,7 @@ class VpnRepository(
         }
         if (all.isEmpty()) return@withContext 0
 
-        val filtered = all.filterByProtocol(protocolPreference).ifEmpty { all }
+        val filtered = all.filterByProtocol(protocolPreference).ifEmpty { all }.toList()
         val candidates = interleaveBySource(filtered).filter { !it.isCustom }.take(maxCandidates)
         if (candidates.isEmpty()) return@withContext 0
 
@@ -669,7 +610,7 @@ class VpnRepository(
             val workers = (0 until workerCount).map {
                 launch {
                     for (server in queue) {
-                        if (foundCount.get() >= targetVerifiedCount) break
+                        if (foundCount.get() >= targetVerifiedCount) return@launch
                         val (entity, _) = try {
                             verifyWithOutcome(
                                 server = server,
@@ -680,7 +621,7 @@ class VpnRepository(
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
-                            null to PublicIpService.ProxyProbeResult.ProxyUnreachable("err")
+                            null to ProxyProbeResult.ProxyUnreachable("err")
                         }
                         val done = doneCount.incrementAndGet()
                         if (entity != null) {
@@ -702,7 +643,7 @@ class VpnRepository(
         timeoutMs: Int,
         protectSocket: ((Socket) -> Boolean)?,
         persistFailures: Boolean = true
-    ): Pair<VpnServerEntity?, PublicIpService.ProxyProbeResult> = withContext(Dispatchers.IO) {
+    ): Pair<VpnServerEntity?, ProxyProbeResult> = withContext(Dispatchers.IO) {
         val result = PublicIpService.probeProxyExitIp(
             server = server,
             timeoutMs = timeoutMs,
@@ -710,7 +651,7 @@ class VpnRepository(
         )
         val now = System.currentTimeMillis()
         when (result) {
-            is PublicIpService.ProxyProbeResult.Success -> {
+            is ProxyProbeResult.Success -> {
                 val exitInfo = result.info
                 val updated = server.copy(
                     protocol = result.effectiveProtocol.name,
@@ -720,16 +661,7 @@ class VpnRepository(
                     lastExitIp = exitInfo.ip,
                     countryCode = exitInfo.countryCode.ifBlank { server.countryCode },
                     countryName = exitInfo.countryName.ifBlank { server.countryName },
-                    city = exitInfo.city.ifBlank { server.city },
-                    displayName = if (server.isCustom) {
-                        server.displayName
-                    } else if (exitInfo.city.isNotBlank() && exitInfo.countryName.isNotBlank()) {
-                        "${exitInfo.countryName} · ${exitInfo.city}"
-                    } else if (exitInfo.countryName.isNotBlank()) {
-                        exitInfo.countryName
-                    } else {
-                        server.displayName
-                    }
+                    city = exitInfo.city.ifBlank { server.city }
                 )
                 dao.upsertServer(updated)
                 updated to result
@@ -774,7 +706,6 @@ class VpnRepository(
         dao.clearSessions()
     }
 
-    // Settings delegation
     suspend fun setOnboardingCompleted(completed: Boolean) = settingsStore.setOnboardingCompleted(completed)
     suspend fun setAutoConnect(enabled: Boolean) = settingsStore.setAutoConnect(enabled)
     suspend fun setKillSwitch(enabled: Boolean) = settingsStore.setKillSwitch(enabled)
@@ -787,9 +718,6 @@ class VpnRepository(
     suspend fun setBoostExpiresAt(epochMs: Long) = settingsStore.setBoostExpiresAt(epochMs)
     suspend fun toggleExcludedPackage(packageName: String) = settingsStore.toggleExcludedPackage(packageName)
 
-    suspend fun getAllServersOnce(): List<VpnServerEntity> = dao.getAllServersOnce()
-
-    // Persistent connection state delegation
     suspend fun saveConnectedState(
         serverId: String?,
         countryCode: String?,
