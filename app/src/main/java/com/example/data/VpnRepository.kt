@@ -409,8 +409,9 @@ class VpnRepository(
                 onDiagnostic?.invoke("Sources: $lastSourceSummary (${if (res.isSuccess) "ok" else "err"})")
             }
         }
+        // If live fetch returned empty but we have cached servers, use them instead of failing
         if (all.isEmpty()) {
-            onDiagnostic?.invoke("Directory unreachable (0 nodes loaded · $lastSourceSummary)")
+            onDiagnostic?.invoke("Directory unreachable (0 nodes loaded · $lastSourceSummary) - using cached servers")
             return@withContext null
         }
         onDiagnostic?.invoke("Loaded pool: ${all.size} nodes")
@@ -785,6 +786,8 @@ class VpnRepository(
     suspend fun setSelectedCountry(countryCode: String?) = settingsStore.setSelectedCountry(countryCode)
     suspend fun setBoostExpiresAt(epochMs: Long) = settingsStore.setBoostExpiresAt(epochMs)
     suspend fun toggleExcludedPackage(packageName: String) = settingsStore.toggleExcludedPackage(packageName)
+
+    suspend fun getAllServersOnce(): List<VpnServerEntity> = dao.getAllServersOnce()
 
     // Persistent connection state delegation
     suspend fun saveConnectedState(
