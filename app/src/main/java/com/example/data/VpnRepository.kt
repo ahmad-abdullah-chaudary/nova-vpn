@@ -503,7 +503,7 @@ class VpnRepository(
             .filter { it.isVerified }
             .filter { it.lastExitIp.isNullOrBlank().not() }
             // Accept untested fresh proxies (pingMs = -1) from the hubs so the standby pool is never empty.
-            .filter { it.pingMs >= -1 && it.pingMs <= 2600 }
+            .filter { it.pingMs >= -1 && it.pingMs <= 5000 }
             .filter { now - it.lastCheckedMs <= maxAgeMs }
             .filterByProtocol(protocolPreference)
             .sortedWith(

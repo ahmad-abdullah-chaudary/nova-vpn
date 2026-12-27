@@ -57,24 +57,17 @@ class NovaVpnService : VpnService() {
     private var originalIpString: String = ""
     private var killSwitchEnabled: Boolean = false
     @Volatile private var patrolFailures: Int = 0
-    /** Socket protector captured for background health patrol/probes so they bypass the TUN. */
     @Volatile private var socketProtector: ((Socket) -> Boolean)? = null
-    /** Active relay pool for the current tunnel; null when disconnected. */
     @Volatile private var relayPool: RelayPool? = null
-    /** Guard to prevent concurrent disconnectAndStop calls from crashing the service. */
     @Volatile private var disconnecting: Boolean = false
-    /** Wake lock to keep the CPU alive while the VPN is connected. */
     private var wakeLock: PowerManager.WakeLock? = null
 
-    // Underlying (non-VPN) network tracking so a Wi-Fi <-> mobile data switch reconnects immediately
-    // instead of waiting for the forwarder to accumulate repeated upstream failures.
     private val networkLock = Any()
     private val availableUnderlyingNetworks = LinkedHashSet<Network>()
     private var activeUnderlyingNetwork: Network? = null
     private var hadUnderlyingNetwork: Boolean = false
     private var connectivityManager: ConnectivityManager? = null
     private var lastNetworkSwitchReconnectAtMs: Long = 0L
-    /** Last connected server id + country so we can auto-reconnect when internet is restored. */
     private var lastConnectedServerId: String? = null
     private var lastConnectedCountryCode: String? = null
     private var wasConnectedBeforeInternetLoss: Boolean = false
@@ -110,19 +103,13 @@ class NovaVpnService : VpnService() {
         }
     }
 
-    /**
-     * Monitors general internet connectivity (not VPN-specific). When internet is lost, the VPN
-     * tunnel is gracefully stopped. When internet is restored, the app auto-reconnects to the same
-     * last location so users don't have to tap Connect again.
-     */
     private val internetCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             val caps = connectivityManager?.getNetworkCapabilities(network) ?: return
             val hasInternet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             if (!hasInternet) return
-            // Internet restored — auto-reconnect to the same last location if we were connected before.
             serviceScope.launch {
-                delay(2_000) // give the OS a moment to fully establish the interface
+                delay(2_000)
                 if (wasConnectedBeforeInternetLoss && lastConnectedServerId != null) {
                     VpnRuntimeState.logDiagnostic("Internet restored — auto-reconnecting to ${lastConnectedServerId}")
                     startConnection(lastConnectedServerId, lastConnectedCountryCode, isFailover = true)
@@ -137,7 +124,6 @@ class NovaVpnService : VpnService() {
             val caps = connectivityManager?.getNetworkCapabilities(network) ?: return
             val hasInternet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             if (hasInternet) return
-            // Internet lost — remember state and gracefully stop the VPN so it can reconnect cleanly later.
             val snapshot = VpnRuntimeState.state.value
             if (snapshot.status == VpnStatus.CONNECTED && forwarder != null) {
                 wasConnectedBeforeInternetLoss = true
@@ -157,8 +143,11 @@ class NovaVpnService : VpnService() {
         registerUnderlyingNetworkCallback()
         registerInternetCallback()
         acquireWakeLock()
-        // Restore persistent connection state: if the app was closed while connected,
-        // auto-reconnect to the same location so the VPN state survives app restarts.
+        // Catch uncaught exceptions from plain threads (e.g., TUN reader thread) to prevent
+        // the entire service from crashing.
+        Thread.setDefaultUncaughtExceptionHandler { thread, exception ->
+            VpnRuntimeState.logDiagnostic("Thread crashed: ${thread.name} — ${exception.javaClass.simpleName} — ${exception.message}")
+        }
         serviceScope.launch {
             val repo = (application as NovaVpnApplication).repository
             val state = repo.getConnectedStateOnce()
@@ -196,11 +185,9 @@ class NovaVpnService : VpnService() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Enter foreground immediately so Android never kills the service.
         runCatching { startForegroundNotification("NOVA VPN") }
         when (intent?.action) {
             ACTION_DISCONNECT -> {
-                // Enter foreground promptly so Android never flags a foreground-service timeout.
                 runCatching { startForegroundNotification("Disconnecting…") }
                 disconnectAndStop(saveSession = true, error = null)
                 return START_STICKY
@@ -212,11 +199,9 @@ class NovaVpnService : VpnService() {
                 startConnection(serverId, countryCode)
             }
             else -> {
-                // Unknown/null intent while connected — keep the service alive, don't tear down.
                 if (VpnRuntimeState.state.value.status == VpnStatus.CONNECTED && forwarder != null) {
                     return START_STICKY
                 }
-                // We have a stale connected state with no actual tunnel — clean it up.
                 VpnRuntimeState.logDiagnostic("Stale connected state detected — cleaning up")
                 disconnectAndStop(saveSession = false, error = null)
             }
@@ -244,8 +229,6 @@ class NovaVpnService : VpnService() {
         }
         val current = activeServer ?: return
         VpnRuntimeState.logDiagnostic("Network changed — rotating relay for ${current.displayName}…")
-        // Do NOT teardown the TUN. Just force standby replenishment so the relay pool
-        // can rotate to a fresh node on the new network without dropping the tunnel.
         serviceScope.launch {
             requestStandbyReplenish("network switch", force = true)
         }
@@ -268,7 +251,6 @@ class NovaVpnService : VpnService() {
             }
         )
 
-        // Update UI immediately before any disk/network work so the button responds instantaneously
         VpnRuntimeState.update {
             it.copy(
                 status = VpnStatus.CONNECTING,
@@ -295,7 +277,6 @@ class NovaVpnService : VpnService() {
                 )
             } catch (e: Exception) {
                 VpnRuntimeState.logDiagnostic("Connect crash: ${e.javaClass.simpleName} — ${e.message}")
-                // Don't tear down on error — keep service alive so user can retry.
                 cleanupConnectionState()
                 VpnRuntimeState.update {
                     it.copy(status = VpnStatus.DISCONNECTED, lastError = "Connection error: ${e.javaClass.simpleName}")
@@ -338,7 +319,6 @@ class NovaVpnService : VpnService() {
             VpnRuntimeState.logDiagnostic(line)
         }
 
-        // Never block connection startup waiting for the original IP lookup — fetch it in parallel
         val cachedPreIp = VpnRuntimeState.state.value.originalIp
         if (cachedPreIp != null) {
             originalIpString = cachedPreIp.ip
@@ -395,11 +375,10 @@ class NovaVpnService : VpnService() {
             }
 
             if (candidateServer != null) {
-                // Reuse fresh verification (< 90s old) instead of double-probing and getting rate-limited
                 if (candidateServer.isVerified &&
                     !candidateServer.lastExitIp.isNullOrBlank() &&
                     !isNetworkSwitch &&
-                    (now - candidateServer.lastCheckedMs) < 90_000L
+                    (now - candidateServer.lastCheckedMs) < 300_000L
                 ) {
                     verifiedServer = candidateServer
                     verifiedExitInfo = PublicIpInfo(
@@ -418,7 +397,7 @@ class NovaVpnService : VpnService() {
                     }
                     val probe = PublicIpService.probeProxyExitIp(
                         server = candidateServer,
-                        timeoutMs = 3500,
+                        timeoutMs = 6000,
                         protectSocket = socketProtector
                     )
                     if (probe is PublicIpService.ProxyProbeResult.Success) {
@@ -466,7 +445,6 @@ class NovaVpnService : VpnService() {
             if (killSwitchEnabled) {
                 enterKillSwitchBlock("No live $targetName reachable. Kill Switch is blocking traffic.")
             } else {
-                // Don't tear down the whole service — just update UI and let user retry.
                 cleanupConnectionState()
                 VpnRuntimeState.update {
                     it.copy(status = VpnStatus.DISCONNECTED, lastError = errorText)
@@ -478,7 +456,6 @@ class NovaVpnService : VpnService() {
         val (verifiedServer, verifiedExitInfo) = discoveryResult
         VpnRuntimeState.logDiagnostic("OK: ${verifiedServer.host}:${verifiedServer.port} (${verifiedServer.pingMs} ms) -> ${verifiedExitInfo.ip}")
 
-        // TEARDOWN the old tunnel first (clears activeServer, forwarder, relayPool)
         teardownTunnel()
 
         val builder = Builder()
@@ -486,8 +463,6 @@ class NovaVpnService : VpnService() {
             .setMtu(1400)
             .addAddress("10.88.0.2", 32)
             .addRoute("0.0.0.0", 0)
-            // Capture IPv6 inside the tunnel as well; the userspace forwarder is IPv4-only and
-            // drops IPv6 packets, preventing IPv6 traffic from leaking outside the VPN.
             .addAddress("fd00:0:0:0:0:0:0:2", 64)
             .addRoute("::", 0)
             .addDnsServer("1.1.1.1")
@@ -505,7 +480,6 @@ class NovaVpnService : VpnService() {
         val pfd = try {
             builder.establish()
         } catch (e: Exception) {
-            // TUN setup failed — clean up and report error, don't crash.
             cleanupConnectionState()
             VpnRuntimeState.update {
                 it.copy(status = VpnStatus.DISCONNECTED, lastError = "TUN setup failed: ${e.message}")
@@ -571,7 +545,6 @@ class NovaVpnService : VpnService() {
             )
         }
 
-        // Persist connection state so the app can auto-reconnect on restart.
         repo.saveConnectedState(
             serverId = verifiedServer.id,
             countryCode = verifiedServer.countryCode,
@@ -583,10 +556,6 @@ class NovaVpnService : VpnService() {
         startStatsTicker()
     }
 
-    /**
-     * Clears connection-related state without tearing down the TUN. Used when a connection
-     * attempt fails so we don't leave the service in a broken "connected but no tunnel" state.
-     */
     private fun cleanupConnectionState() {
         activeServer = null
         relayPool = null
@@ -600,7 +569,7 @@ class NovaVpnService : VpnService() {
         sessionSaveJob = serviceScope.launch {
             while (isActive) {
                 try {
-                    delay(30_000) // Save session every 30 seconds while connected
+                    delay(30_000)
                     val snap = VpnRuntimeState.state.value
                     if (snap.status == VpnStatus.CONNECTED && activeServer != null && sessionStartMs > 0L) {
                         val now = System.currentTimeMillis()
@@ -644,7 +613,6 @@ class NovaVpnService : VpnService() {
                 .setMtu(1400)
                 .addAddress("10.88.0.2", 32)
                 .addRoute("0.0.0.0", 0)
-                // Also blackhole IPv6 while the kill switch is active.
                 .addAddress("fd00:0:0:0:0:0:0:2", 64)
                 .addRoute("::", 0)
                 .addDnsServer("1.1.1.1")
@@ -710,7 +678,6 @@ class NovaVpnService : VpnService() {
     }
 
     private fun disconnectAndStop(saveSession: Boolean, error: String?) {
-        // Guard against concurrent disconnect calls that could crash the service.
         if (disconnecting) return
         disconnecting = true
 
@@ -740,8 +707,6 @@ class NovaVpnService : VpnService() {
                 endedAtMs = endMs,
                 durationSec = duration
             )
-            // Persist the session before stopSelf()/process teardown; fire-and-forget so it never
-            // blocks the disconnect path or crashes the service.
             runCatching {
                 val repo = (application as NovaVpnApplication).repository
                 serviceScope.launch {
@@ -753,12 +718,10 @@ class NovaVpnService : VpnService() {
         teardownTunnel()
         sessionStartMs = 0L
         VpnRuntimeState.resetToDisconnected(error)
-        // Persist cleared state so the app doesn't try to auto-reconnect after a manual disconnect.
         serviceScope.launch {
             val repo = (application as NovaVpnApplication).repository
             repo.clearConnectedState()
         }
-        // If the user manually disconnected, don't auto-reconnect on internet restore.
         if (error == null || error.isBlank()) {
             wasConnectedBeforeInternetLoss = false
             lastConnectedServerId = null
@@ -766,7 +729,6 @@ class NovaVpnService : VpnService() {
         }
         releaseWakeLock()
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
-        // Don't call stopSelf() — let Android manage the service lifecycle.
         disconnecting = false
     }
 
@@ -780,7 +742,7 @@ class NovaVpnService : VpnService() {
                     val active = pool.activeRelay()
                     val probe = PublicIpService.probeProxyExitIp(
                         server = active,
-                        timeoutMs = 2500,
+                        timeoutMs = 6000,
                         protectSocket = socketProtector
                     )
                     when (probe) {
@@ -797,8 +759,6 @@ class NovaVpnService : VpnService() {
                             }
                         }
                         else -> {
-                            // Fail fast: mark active unhealthy immediately on first probe failure
-                            // so new flows skip it and a standby takes over without tearing down the TUN.
                             val promotion = pool.markActiveUnhealthy("health patrol probe failed")
                             if (promotion != null) {
                                 handleRelayPromoted(promotion)
@@ -810,7 +770,6 @@ class NovaVpnService : VpnService() {
                     }
                 } catch (e: Exception) {
                     VpnRuntimeState.logDiagnostic("Health patrol error: ${e.javaClass.simpleName} — ${e.message}")
-                    // Don't crash — continue patrolling
                 }
             }
         }
@@ -923,7 +882,6 @@ class NovaVpnService : VpnService() {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 getString(R.string.vpn_channel_name),
-                // Use HIGH importance so the notification is persistent and can't be swiped away
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = getString(R.string.vpn_channel_desc)
@@ -1034,11 +992,6 @@ class NovaVpnService : VpnService() {
             }
         }
 
-        /**
-         * Asks the user to whitelist NOVA VPN from battery optimization so Android
-         * doesn't kill the VPN service while the screen is off or the app is in the background.
-         * Call this from MainActivity.onCreate on first launch.
-         */
         fun requestBatteryOptimizationExemption(activity: android.app.Activity) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
             val pm = activity.getSystemService(Context.POWER_SERVICE) as PowerManager
